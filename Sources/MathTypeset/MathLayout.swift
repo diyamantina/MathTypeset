@@ -78,9 +78,11 @@ public struct MathLayout {
         case let .sequence(children):
             try layoutSequence(children, size: size, displayStyle: displayStyle)
         case let .text(text):
+            try layoutText(mathGlyphs(forTyped: text), size: size)
+        case let .upright(text):
             try layoutText(text, size: size)
         case let .symbol(display, linearized, _):
-            try layoutText(symbolText(display: display, linearized: linearized), size: size)
+            try layoutText(mathItalicSymbol(display) ?? symbolText(display: display, linearized: linearized), size: size)
         case let .space(em):
             MathBox(width: em * size, height: 0, depth: 0, elements: [])
         case let .fraction(numerator, denominator):
@@ -286,7 +288,7 @@ public struct MathLayout {
     /// The text a child draws when it is a character or a symbol, and whether it is a symbol; nil for any other node.
     private func drawnText(of node: MathNode) -> (text: String, isSymbol: Bool)? {
         switch node {
-        case let .text(text):
+        case let .text(text), let .upright(text):
             (text, false)
         case let .symbol(display, linearized, _):
             (symbolText(display: display, linearized: linearized), true)
@@ -324,7 +326,7 @@ public struct MathLayout {
     /// space no atom, anything else ordinary.
     private static func atomClass(of node: MathNode) throws -> MathAtomClass? {
         switch node {
-        case let .text(text):
+        case let .text(text), let .upright(text):
             if text.allSatisfy(\.isWhitespace) {
                 return nil
             }

@@ -347,6 +347,10 @@ private extension MathBox {
     typealias RuleElement = (x: Double, y: Double, width: Double, height: Double)
     typealias TextElement = (run: MathRun, x: Double, y: Double)
 
+    static let italics = [
+        "a": "\u{1D44E}", "b": "\u{1D44F}", "c": "\u{1D450}", "i": "\u{1D456}", "n": "\u{1D45B}", "x": "\u{1D465}",
+    ]
+
     var ruleElements: [RuleElement] {
         var rules: [RuleElement] = []
         for element in elements {
@@ -357,10 +361,12 @@ private extension MathBox {
         return rules
     }
 
+    /// The first run that draws `text`: a single typed letter of these tests is drawn as its math italic letter.
     func textElement(containing text: String) -> TextElement? {
+        let drawn = Self.italics[text] ?? text
         for element in elements {
             if case let .text(run, x, y) = element,
-               run.text.contains(text)
+               run.text.contains(drawn)
             {
                 return (run: run, x: x, y: y)
             }

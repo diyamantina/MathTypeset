@@ -3,6 +3,8 @@ import Foundation
 public indirect enum MathNode: Equatable, Sendable {
     case sequence([MathNode])
     case text(String)
+    /// The content of `\text`: drawn exactly as written, upright, with its hyphens. A typed character is ``text(_:)``.
+    case upright(String)
     case symbol(display: String, linearized: String, isBigOperator: Bool)
     case fraction(numerator: MathNode, denominator: MathNode)
     case radical(radicand: MathNode)

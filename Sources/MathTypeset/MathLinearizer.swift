@@ -11,7 +11,7 @@ public struct MathLinearizer {
         switch node {
         case let .sequence(children):
             return children.map(rawLinearization).joined()
-        case let .text(text):
+        case let .text(text), let .upright(text):
             return text
         case let .symbol(_, linearized, _):
             return linearized

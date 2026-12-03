@@ -184,7 +184,7 @@ public struct MathParser {
                     // A text of only spaces is the space of the control space, not a typed space (which math ignores).
                     return .space(em: 6.0 / 18.0)
                 }
-                return Self.bracedAtom(.text(text))
+                return Self.bracedAtom(.upright(text))
             case "right", "end", "newcommand":
                 throw ParseError.unsupportedControlWord(command)
             default:
@@ -471,7 +471,7 @@ public struct MathParser {
         /// single character or symbol that is not ordinary keeps its group as a one-element sequence (which is an ordinary atom).
         private static func bracedAtom(_ node: MathNode) -> MathNode {
             switch node {
-            case let .text(text):
+            case let .text(text), let .upright(text):
                 if text.count == 1, let character = text.first, MathAtomClass.ofCharacter(character) != .ord {
                     return .sequence([node])
                 }
