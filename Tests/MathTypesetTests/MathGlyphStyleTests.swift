@@ -47,7 +47,7 @@ struct MathGlyphStyleTests {
 
     @Test("lowercase Greek is italic, each in its own shape", arguments: [
         "alpha", "beta", "gamma", "delta", "epsilon", "varepsilon", "zeta", "eta", "theta", "vartheta", "iota", "kappa", "lambda", "mu", "nu",
-        "xi", "pi", "rho", "sigma", "tau", "upsilon", "phi", "varphi", "chi", "psi", "omega", "partial",
+        "xi", "pi", "varpi", "rho", "varrho", "sigma", "varsigma", "tau", "upsilon", "phi", "varphi", "chi", "psi", "omega", "partial",
     ])
     func italicGreek(_ command: String) throws {
         let upright = try #require(drawn("\\" + command, symbolStyle: .unicodeWhereCovered, covers: { $0.unicodeScalars.allSatisfy { $0.value < 0x1D400 } }).first)

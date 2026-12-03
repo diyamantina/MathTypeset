@@ -55,9 +55,11 @@ Fixed on 2026-12-03 at `42e10851`, in the same place: a typed `-` is drawn as U+
 
 ### 2026-12-03: `\varpi`, `\varrho` and `\varsigma` are not commands
 
-Source: a TileDown page with `$\varpi$`, `$\varrho$` and `$\varsigma$`. Reproduced: the built page shows the source
-text, not the letters. The parser's symbol table has `\varepsilon`, `\vartheta` and `\varphi`, but not these three. The
+Source: a test in TileDown that asks for every slanted letter. Reproduced: the parser refuses each as an unsupported
+control word (`MathGlyphStyleTests.swift`). The parser's symbol table has `\varepsilon`, `\vartheta` and `\varphi`, but not these three. The
 italic forms of the three letters are already in `MathLayout+TeXGlyphs.swift`.
+
+Fixed the same day: the three are in the symbol table, held by the lowercase Greek test of `MathGlyphStyleTests.swift`.
 
 ### 2026-12-03: `\vec` draws a greater-than sign over the letter
 

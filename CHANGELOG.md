@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The commands `\varpi`, `\varrho` and `\varsigma`. A formula that used one did not parse.
+
 ### Changed
 
 - A formula is drawn with TeX's glyphs: a variable is math italic, a typed `-` is the minus sign, and lowercase Greek
