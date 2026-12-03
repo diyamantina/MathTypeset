@@ -38,6 +38,10 @@ italic. Seen on the page drawn with `pdfpage`. The PDF is byte for byte the same
 
 Not checked: whether the choice of style belongs here or in the renderer that draws the runs.
 
+Fixed on 2026-12-03 at `42e10851`: the choice of glyph is here (`MathLayout+TeXGlyphs.swift`), held by
+`MathGlyphStyleTests.swift`, and MarkdownPDF draws with it from `b96085ac`. TileDown has not taken the new packages yet.
+Limit: no italic correction, so an accent over a slanted letter sits a little to the left.
+
 ### 2026-12-03: a minus sign prints as a short hyphen
 
 Source: the same page. In `y - 1`, `-b` and `b^2 - 4ac` the minus is drawn as a hyphen, much shorter than the plus
@@ -45,3 +49,18 @@ sign. TeX draws the minus sign (U+2212) for `-` in math. Seen on the page drawn 
 versions.
 
 Not checked: whether the character is replaced here or in the renderer.
+
+Fixed on 2026-12-03 at `42e10851`, in the same place: a typed `-` is drawn as U+2212. MarkdownPDF draws with it from
+`b96085ac`. TileDown has not taken the new packages yet.
+
+### 2026-12-03: `\varpi`, `\varrho` and `\varsigma` are not commands
+
+Source: a TileDown page with `$\varpi$`, `$\varrho$` and `$\varsigma$`. Reproduced: the built page shows the source
+text, not the letters. The parser's symbol table has `\varepsilon`, `\vartheta` and `\varphi`, but not these three. The
+italic forms of the three letters are already in `MathLayout+TeXGlyphs.swift`.
+
+### 2026-12-03: `\vec` draws a greater-than sign over the letter
+
+Source: a TileDown page with `\vec{v}`. Reproduced: the PDF shows `>` above the `v`, with the packages before
+`42e10851` and with it. TeX draws a small arrow. `MathParser.swift` defines the accent of `vec` as `>`. The web page's
+drawing comes from the same layout; it was not looked at.
