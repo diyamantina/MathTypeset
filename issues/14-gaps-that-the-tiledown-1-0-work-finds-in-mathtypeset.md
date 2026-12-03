@@ -5,7 +5,7 @@ state: open
 labels: ["before-1.0", "enhancement"]
 assignees: []
 created: 2026-11-24T10:26:11+01:00
-updated: 2026-11-24T12:18:48+01:00
+updated: 2026-12-03
 host: https://codeberg.org/MarkdownPDFHQ/MathTypeset/issues/14
 synced: 2026-11-24T12:18:48+01:00 158427c7e299
 neutralized: 2
@@ -26,3 +26,22 @@ The reference is the formula that failed, kept as a regression test with the exp
 ## Acceptance
 
 Every gap found is a test, fixed or named as a limit, before the 1.0 tag.
+
+## Gaps found
+
+### 2026-12-03: variables print upright
+
+Source: the PDF of a TileDown page with `$a^2 + b^2 = c^2$` in a sentence and the display formula
+`x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}`. The letters a, b, c and x are drawn upright. TeX sets a variable in math
+italic. Seen on the page drawn with `pdfpage`. The PDF is byte for byte the same from TileDown 0.19.0 and from
+`630571d` of tile-down (MathTypeset `30b75fb`), so the newer package did not cause it.
+
+Not checked: whether the choice of style belongs here or in the renderer that draws the runs.
+
+### 2026-12-03: a minus sign prints as a short hyphen
+
+Source: the same page. In `y - 1`, `-b` and `b^2 - 4ac` the minus is drawn as a hyphen, much shorter than the plus
+sign. TeX draws the minus sign (U+2212) for `-` in math. Seen on the page drawn with `pdfpage`; same bytes from both
+versions.
+
+Not checked: whether the character is replaced here or in the renderer.
