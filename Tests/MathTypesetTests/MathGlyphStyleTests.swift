@@ -102,6 +102,28 @@ struct MathGlyphStyleTests {
         #expect(MathLayout.readingText(ofDrawn: "\u{2212}12 sin \u{1D400}") == "\u{2212}12 sin \u{1D400}")
     }
 
+    @Test("the vector accent is an arrow, smaller than the letter, and a greater-than sign only where no arrow can be drawn")
+    func vectorAccent() throws {
+        let arrow = try drawn(#"\vec{v}"#)
+        #expect(arrow.map(names) == [["MATHEMATICAL ITALIC SMALL V"], ["RIGHTWARDS ARROW"]])
+        #expect(try drawn(#"\vec{v}"#, symbolStyle: .asciiFallback) == ["v", ">"])
+        #expect(try drawn(#"\vec{v}"#, symbolStyle: .unicodeWhereCovered, covers: { _ in false }) == ["v", ">"])
+        #expect(try MathParser().parse(#"\vec{v}"#).linearizedText == MathParser().parse(#"\hat{v}"#).linearizedText.replacingOccurrences(of: "hat", with: "vec"))
+        #expect(try accentSize(#"\vec{v}"#) == 6)
+        #expect(try accentSize(#"\hat{v}"#) == 9)
+    }
+
+    private func accentSize(_ source: String) throws -> Double {
+        let layout = MathLayout(font: .regular, color: .black, measureText: { Double($0.text.unicodeScalars.count) * $0.size * 0.5 })
+        let sizes = try layout.layout(MathParser().parse(source).root, size: 10, displayStyle: true).elements.compactMap { element in
+            if case let .text(run, _, _) = element {
+                return run.size
+            }
+            return nil
+        }
+        return try #require(sizes.last)
+    }
+
     @Test("the spoken and extracted text keeps the typed characters")
     func linearized() throws {
         #expect(try MathParser().parse("x - y").linearizedText == MathParser().parse("x - y").linearizedText.filter(\.isASCII))

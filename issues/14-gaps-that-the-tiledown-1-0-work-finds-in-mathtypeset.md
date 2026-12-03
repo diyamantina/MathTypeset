@@ -66,3 +66,6 @@ Fixed the same day: the three are in the symbol table, held by the lowercase Gre
 Source: a TileDown page with `\vec{v}`. Reproduced: the PDF shows `>` above the `v`, with the packages before
 `42e10851` and with it. TeX draws a small arrow. `MathParser.swift` defines the accent of `vec` as `>`. The web page's
 drawing comes from the same layout; it was not looked at.
+
+Fixed the same day: the accent is the arrow U+2192, set at six tenths of the size, held by `MathGlyphStyleTests.swift`.
+Limit: it does not widen over a longer base.

@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The commands `\varpi`, `\varrho` and `\varsigma`. A formula that used one did not parse.
 
+### Fixed
+
+- `\vec` draws a small arrow over the letter. It drew a greater-than sign. A font without the arrow, and the ASCII
+  fallback, keep the greater-than sign.
+
 ### Changed
 
 - A formula is drawn with TeX's glyphs: a variable is math italic, a typed `-` is the minus sign, and lowercase Greek

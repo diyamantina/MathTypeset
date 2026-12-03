@@ -220,8 +220,13 @@ public struct MathLayout {
             )
         }
 
-        let accentSize = size * 0.9
-        let accent = try layoutText(symbol, size: accentSize)
+        // The vector arrow is the one accent outside ASCII, so a layout that cannot draw it writes `>`. Its glyph is the arrow of running text, a
+        // full em wide, so it is set smaller to sit over one letter, near the width of TeX's own accent (`plain.tex`: `\vec` is a math accent of
+        // the math italic family).
+        let arrow = "\u{2192}"
+        let drawn = symbol == arrow ? symbolText(display: arrow, linearized: ">") : symbol
+        let accentSize = size * (drawn == arrow ? 0.6 : 0.9)
+        let accent = try layoutText(drawn, size: accentSize)
         let accentX = max(0, (baseBox.width - accent.width) / 2)
         let accentY = baseBox.height + gap
         elements += accent.elements.map { $0.offsetBy(x: accentX, y: accentY) }

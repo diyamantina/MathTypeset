@@ -515,7 +515,7 @@ public struct MathParser {
             "widehat": ("^", "hat", false),
             "tilde": ("~", "tilde", false),
             "widetilde": ("~", "tilde", false),
-            "vec": (">", "vec", false),
+            "vec": ("\u{2192}", "vec", false),
             "dot": (".", "dot", false),
             "ddot": ("..", "ddot", false),
             "check": ("v", "check", false),
