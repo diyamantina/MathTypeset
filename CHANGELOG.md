@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the partial sign are italic. Digits, uppercase Greek, function and operator names and the content of `\text` stay
   upright. Only the drawn glyph changes; atom classes, spacing rules and the linearized text keep the typed characters.
   A font that lacks the glyph, and the ASCII fallback, draw as before. The italic correction of a letter is not applied.
+- New for a consumer that draws or reads a formula itself: `MathLayout.drawnText(forTyped:)`,
+  `drawnText(forSymbol:linearized:)` and `MathLayout.readingText(ofDrawn:)`, which turns an italic letter back into the
+  typed one.
 - **Source breaking:** `MathNode` has a new case, `upright`, for the content of `\text`. A consumer that switches over
   every case must handle it.
 

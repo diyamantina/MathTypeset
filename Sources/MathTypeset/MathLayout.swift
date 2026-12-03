@@ -78,11 +78,11 @@ public struct MathLayout {
         case let .sequence(children):
             try layoutSequence(children, size: size, displayStyle: displayStyle)
         case let .text(text):
-            try layoutText(mathGlyphs(forTyped: text), size: size)
+            try layoutText(drawnText(forTyped: text), size: size)
         case let .upright(text):
             try layoutText(text, size: size)
         case let .symbol(display, linearized, _):
-            try layoutText(mathItalicSymbol(display) ?? symbolText(display: display, linearized: linearized), size: size)
+            try layoutText(drawnText(forSymbol: display, linearized: linearized), size: size)
         case let .space(em):
             MathBox(width: em * size, height: 0, depth: 0, elements: [])
         case let .fraction(numerator, denominator):
@@ -354,7 +354,7 @@ public struct MathLayout {
     /// ``symbolStyle``: the Unicode `display` glyph, the ASCII `linearized`
     /// transliteration, or a per-symbol choice driven by a font-coverage
     /// closure.
-    private func symbolText(display: String, linearized: String) -> String {
+    func symbolText(display: String, linearized: String) -> String {
         switch symbolStyle {
         case .unicode:
             display

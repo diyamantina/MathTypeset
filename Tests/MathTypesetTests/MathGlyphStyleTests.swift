@@ -84,6 +84,24 @@ struct MathGlyphStyleTests {
         #expect(try drawn("x - y", symbolStyle: .unicodeWhereCovered, covers: { $0 == "\u{2212}" }) == ["x", "\u{2212}", "y"])
     }
 
+    @Test("the reading text of every drawn italic letter is the typed letter, and nothing else changes")
+    func readingText() throws {
+        for letter in Self.letters {
+            #expect(try MathLayout.readingText(ofDrawn: #require(drawn(letter).first)) == letter)
+        }
+        for command in ["alpha", "omega", "partial", "epsilon", "varepsilon", "vartheta", "phi", "varphi", "varpi", "varrho", "varkappa"] {
+            guard let italic = try? drawn("\\" + command).first, let upright = try? drawn(
+                "\\" + command,
+                symbolStyle: .unicodeWhereCovered,
+                covers: { $0.unicodeScalars.allSatisfy { $0.value < 0x1D400 } },
+            ).first else {
+                continue
+            }
+            #expect(MathLayout.readingText(ofDrawn: italic) == upright)
+        }
+        #expect(MathLayout.readingText(ofDrawn: "\u{2212}12 sin \u{1D400}") == "\u{2212}12 sin \u{1D400}")
+    }
+
     @Test("the spoken and extracted text keeps the typed characters")
     func linearized() throws {
         #expect(try MathParser().parse("x - y").linearizedText == MathParser().parse("x - y").linearizedText.filter(\.isASCII))
