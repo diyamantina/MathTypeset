@@ -26,3 +26,9 @@ This issue is the oracle: the reference is the oracle-first rule applied surface
 ## Acceptance
 
 A document in the repository names the five surfaces above (and any the code review adds) with every field listed, a test fails when a section is missing or empty, and the issues blocked on it say so in a comment.
+
+## Comments
+
+### 2026-12-05
+
+Read at `a764948`. `docs/oracle.md` exists with a test. Two things keep this open: the linearizer and the metrics have no section of their own (they are named inside other sections), and section 3 still says there are no atom classes and no spacing table, above the rows that describe both.
