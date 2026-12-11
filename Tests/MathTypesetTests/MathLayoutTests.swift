@@ -24,6 +24,42 @@ struct MathLayoutTests {
         #expect(abs(box.depth - 10.333) < 0.0001)
     }
 
+    @Test("With the ink table an accent's ink stands just above its letter, lower over a small letter")
+    func accentInkSitsOnTheLetter() throws {
+        var layout = makeLayout()
+        layout.accentInk = MathLayout.latinModernAccentInk
+        let size = 10.0
+
+        for (letter, top) in [("x", 4.5), ("H", 7.2)] {
+            for symbol in ["^", "~"] {
+                let box = try layout.layout(
+                    .accent(symbol: symbol, linearized: "mark", isOverline: false, base: .text(letter)),
+                    size: size,
+                    displayStyle: false,
+                )
+                let mark = try #require(box.textElement(containing: symbol))
+                let ink = try #require(MathLayout.latinModernAccentInk[symbol])
+                // The ink starts 0.08 em above the top of the letter, and the box ends at the top of the ink.
+                #expect(abs(mark.y + ink.lowerBound * size * 0.9 - (top + 0.8)) < 0.0001, "\(symbol) \(letter)")
+                #expect(abs(box.height - max(7.2, mark.y + ink.upperBound * size * 0.9)) < 0.0001, "\(symbol) \(letter)")
+            }
+        }
+    }
+
+    @Test("Without the ink table an accent is where it was, and with it a hat over x is lower")
+    func accentInkIsOptional() throws {
+        let plain = makeLayout()
+        var measured = plain
+        measured.accentInk = MathLayout.latinModernAccentInk
+        let hat = MathNode.accent(symbol: "^", linearized: "hat", isOverline: false, base: .text("x"))
+
+        let before = try plain.layout(hat, size: 10, displayStyle: false)
+        let after = try measured.layout(hat, size: 10, displayStyle: false)
+
+        #expect(try abs(#require(before.textElement(containing: "^")).y - 8.4) < 0.0001)
+        #expect(after.height < before.height)
+    }
+
     @Test("Accents position above the base")
     func accentsPositionAboveTheBase() throws {
         let layout = makeLayout()

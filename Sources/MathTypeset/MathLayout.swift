@@ -34,6 +34,19 @@ public struct MathLayout {
     /// ``SymbolStyle/unicodeWhereCovered``. Like ``measureText``, the consumer
     /// supplies it; the engine never inspects the font program itself.
     public var symbolCoverage: ((String) -> Bool)?
+    /// Where the ink of an accent character lies in the active face, from its baseline, in ems of the character's size,
+    /// keyed by the character. An accent character sits well above its own baseline, by an amount the face decides, so
+    /// the layout cannot place it close to its letter without this. A character that is not listed is placed with its
+    /// baseline above the letter's box, higher than it need be. ``latinModernAccentInk`` is the table for Latin Modern
+    /// Math.
+    public var accentInk: [String: ClosedRange<Double>] = [:]
+
+    /// MEASURED from Latin Modern Math drawn at 720 dots an inch, to about a hundredth of an em.
+    public static let latinModernAccentInk: [String: ClosedRange<Double>] = [
+        "^": 0.57 ... 0.75,
+        "~": 0.20 ... 0.31,
+        "\u{2192}": -0.01 ... 0.50,
+    ]
 
     /// What the layout reports instead of guessing.
     public enum LayoutError: Error, Equatable, Sendable {
@@ -203,8 +216,13 @@ public struct MathLayout {
         let ruleThickness = metrics.radicalRuleThickness(size: size)
         var elements = baseBox.elements
 
+        // With the face's ink known, the mark clears the top of the ink of the letter, which is lower for a small letter
+        // than the box of a line of text.
+        let inkGap = size * 0.08
+        let baseTop = Self.isShortLetter(base) ? size * 0.45 : baseBox.height
+
         if isOverline {
-            let ruleY = baseBox.height + gap
+            let ruleY = accentInk.isEmpty ? baseBox.height + gap : baseTop + inkGap
             elements.append(.rule(
                 x: 0,
                 y: ruleY,
@@ -214,7 +232,7 @@ public struct MathLayout {
             ))
             return MathBox(
                 width: baseBox.width,
-                height: ruleY + ruleThickness,
+                height: max(baseBox.height, ruleY + ruleThickness),
                 depth: baseBox.depth,
                 elements: elements,
             )
@@ -228,14 +246,30 @@ public struct MathLayout {
         let accentSize = size * (drawn == arrow ? 0.6 : 0.9)
         let accent = try layoutText(drawn, size: accentSize)
         let accentX = max(0, (baseBox.width - accent.width) / 2)
-        let accentY = baseBox.height + gap
+        let ink = accentInk[drawn]
+        let accentY = ink.map { baseTop + inkGap - $0.lowerBound * accentSize } ?? baseBox.height + gap
         elements += accent.elements.map { $0.offsetBy(x: accentX, y: accentY) }
         return MathBox(
             width: max(baseBox.width, accentX + accent.width),
-            height: accentY + accent.height,
+            height: ink.map { max(baseBox.height, accentY + $0.upperBound * accentSize) } ?? accentY + accent.height,
             depth: baseBox.depth,
             elements: elements,
         )
+    }
+
+    /// A single letter that stands no taller than an x: Latin and Greek lower case without an ascender.
+    private static func isShortLetter(_ node: MathNode) -> Bool {
+        let short = "acegmnopqrsuvwxyzαγεηικμνοπρστυχω"
+        return switch node {
+        case let .text(text):
+            text.count == 1 && short.contains(text)
+        case let .symbol(display, _, _):
+            display.count == 1 && short.contains(display)
+        case let .sequence(children):
+            children.count == 1 && isShortLetter(children[0])
+        default:
+            false
+        }
     }
 
     private func layoutSequence(
