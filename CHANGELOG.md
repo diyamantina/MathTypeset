@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A small malformed font could make the MATH table reader build very large arrays, because many glyphs may name
+  overlapping constructions. Each offset is now read once, and a table whose constructions and kern tables hold more
+  entries than it has bytes is refused (`constructions and kern tables overlap`).
 - `\vec` draws a small arrow over the letter. It drew a greater-than sign. A font without the arrow, and the ASCII
   fallback, keep the greater-than sign.
 - The plain text of a formula brackets a base of several atoms: `{a+b}^2` is now `(a+b)^{2}`, where it read `a+b^{2}`,

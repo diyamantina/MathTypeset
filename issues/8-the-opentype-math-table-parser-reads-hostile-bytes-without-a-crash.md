@@ -36,3 +36,9 @@ Correction after reading the code on 2026-11-24. Reads are bounds checked and no
 ### Mihaela, 2026-11-26T03:39:08+01:00
 
 Blocked by #2, the MathTypeset 1.0 oracle: the answer key comes before this item (see the checklist in #1).
+
+### 2026-12-13: shared and overlapping offsets
+
+The risk named on 2026-11-24 was real: a table of a few thousand bytes was read out into 100,000 entries. Fixed: each offset is read once and the entries of the distinct offsets are held to the bytes of the table (`Knowledge/math-table-reader.md`, "Shared and overlapping offsets"). The new test failed on the old code. Also new: one shared kern table and the heights rule.
+
+Still open, in these words: no case for top accent attachments, horizontal constructions or a coverage of several ranges outside the extended shapes; no case of its own for overlapping kern tables or assemblies; the time per byte is argued, not measured.

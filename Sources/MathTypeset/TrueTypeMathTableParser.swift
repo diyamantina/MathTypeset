@@ -36,12 +36,13 @@ public struct TrueTypeMathTableParser {
             minimumSize: 10,
         )
 
+        var seen = SeenOffsets(limit: reader.count)
         return try TrueTypeMathTable(
             majorVersion: majorVersion,
             minorVersion: minorVersion,
             constants: parseConstants(at: constantsOffset),
-            glyphInfo: parseGlyphInfo(at: glyphInfoOffset),
-            variants: parseVariants(at: variantsOffset),
+            glyphInfo: parseGlyphInfo(at: glyphInfoOffset, seen: &seen),
+            variants: parseVariants(at: variantsOffset, seen: &seen),
         )
     }
 
@@ -64,7 +65,7 @@ public struct TrueTypeMathTableParser {
         )
     }
 
-    private func parseGlyphInfo(at offset: Int) throws -> TrueTypeMathTable.GlyphInfo {
+    private func parseGlyphInfo(at offset: Int, seen: inout SeenOffsets) throws -> TrueTypeMathTable.GlyphInfo {
         try reader.requireRange(offset: offset, count: 8)
         let italicsOffset = try optionalSubtableOffset(
             reader.uint16(at: offset),
@@ -95,7 +96,7 @@ public struct TrueTypeMathTableParser {
             italicsCorrections: italicsOffset.map { try parseGlyphValues(at: $0, name: "MathItalicsCorrectionInfo") } ?? [],
             topAccentAttachments: topAccentOffset.map { try parseGlyphValues(at: $0, name: "MathTopAccentAttachment") } ?? [],
             extendedShapeGlyphIDs: extendedShapeOffset.map { try coverageGlyphIDs(at: $0) } ?? [],
-            mathKerns: kernInfoOffset.map(parseMathKernInfo) ?? [],
+            mathKerns: kernInfoOffset.map { try parseMathKernInfo(at: $0, seen: &seen) } ?? [],
         )
     }
 
@@ -129,7 +130,7 @@ public struct TrueTypeMathTableParser {
         }
     }
 
-    private func parseMathKernInfo(at offset: Int) throws -> [TrueTypeMathTable.MathKernRecord] {
+    private func parseMathKernInfo(at offset: Int, seen: inout SeenOffsets) throws -> [TrueTypeMathTable.MathKernRecord] {
         try reader.requireRange(offset: offset, count: 4)
         let coverageOffset = try requiredSubtableOffset(
             reader.uint16(at: offset),
@@ -152,21 +153,25 @@ public struct TrueTypeMathTableParser {
                     offsetValue: reader.uint16(at: recordOffset),
                     parentStart: offset,
                     name: "topRightMathKern",
+                    seen: &seen,
                 ),
                 topLeft: parseOptionalMathKern(
                     offsetValue: reader.uint16(at: recordOffset + 2),
                     parentStart: offset,
                     name: "topLeftMathKern",
+                    seen: &seen,
                 ),
                 bottomRight: parseOptionalMathKern(
                     offsetValue: reader.uint16(at: recordOffset + 4),
                     parentStart: offset,
                     name: "bottomRightMathKern",
+                    seen: &seen,
                 ),
                 bottomLeft: parseOptionalMathKern(
                     offsetValue: reader.uint16(at: recordOffset + 6),
                     parentStart: offset,
                     name: "bottomLeftMathKern",
+                    seen: &seen,
                 ),
             )
         }
@@ -176,6 +181,7 @@ public struct TrueTypeMathTableParser {
         offsetValue: UInt16,
         parentStart: Int,
         name: String,
+        seen: inout SeenOffsets,
     ) throws -> TrueTypeMathTable.MathKern? {
         guard let offset = try optionalSubtableOffset(
             offsetValue,
@@ -185,9 +191,13 @@ public struct TrueTypeMathTableParser {
         ) else {
             return nil
         }
+        if let kern = seen.kerns[offset] {
+            return kern
+        }
         try reader.requireRange(offset: offset, count: 2)
         let heightCount = try Int(reader.uint16(at: offset))
         try reader.requireRange(offset: offset + 2, count: heightCount * 4 + (heightCount + 1) * 4)
+        try seen.add(heightCount * 2 + 1)
 
         let correctionHeights = try (0 ..< heightCount).map { index in
             try mathValueRecord(at: offset + 2 + index * 4, parentStart: offset, parentName: name)
@@ -203,10 +213,12 @@ public struct TrueTypeMathTableParser {
             throw malformed("\(name) correction heights must be strictly increasing")
         }
 
-        return TrueTypeMathTable.MathKern(correctionHeights: correctionHeights, kernValues: kernValues)
+        let kern = TrueTypeMathTable.MathKern(correctionHeights: correctionHeights, kernValues: kernValues)
+        seen.kerns[offset] = kern
+        return kern
     }
 
-    private func parseVariants(at offset: Int) throws -> TrueTypeMathTable.Variants {
+    private func parseVariants(at offset: Int, seen: inout SeenOffsets) throws -> TrueTypeMathTable.Variants {
         try reader.requireRange(offset: offset, count: 10)
         let minConnectorOverlap = try reader.uint16(at: offset)
         let verticalCoverageOffset = try optionalSubtableOffset(
@@ -241,12 +253,14 @@ public struct TrueTypeMathTableParser {
             offsetsStart: offset + 10,
             parentStart: offset,
             name: "vertical variants",
+            seen: &seen,
         )
         let horizontalConstructions = try parseConstructions(
             glyphIDs: horizontalGlyphIDs,
             offsetsStart: offset + 10 + verticalCount * 2,
             parentStart: offset,
             name: "horizontal variants",
+            seen: &seen,
         )
 
         return TrueTypeMathTable.Variants(
@@ -279,6 +293,7 @@ public struct TrueTypeMathTableParser {
         offsetsStart: Int,
         parentStart: Int,
         name: String,
+        seen: inout SeenOffsets,
     ) throws -> [TrueTypeMathTable.GlyphConstruction] {
         try glyphIDs.enumerated().map { index, glyphID in
             let constructionOffset = try requiredSubtableOffset(
@@ -287,18 +302,23 @@ public struct TrueTypeMathTableParser {
                 name: "\(name) construction",
                 minimumSize: 4,
             )
-            return try parseGlyphConstruction(at: constructionOffset, glyphID: glyphID)
+            return try parseGlyphConstruction(at: constructionOffset, glyphID: glyphID, seen: &seen)
         }
     }
 
     private func parseGlyphConstruction(
         at offset: Int,
         glyphID: UInt16,
+        seen: inout SeenOffsets,
     ) throws -> TrueTypeMathTable.GlyphConstruction {
+        if let read = seen.constructions[offset] {
+            return TrueTypeMathTable.GlyphConstruction(glyphID: glyphID, assembly: read.assembly, variants: read.variants)
+        }
         try reader.requireRange(offset: offset, count: 4)
         let assemblyOffsetValue = try reader.uint16(at: offset)
         let variantCount = try Int(reader.uint16(at: offset + 2))
         try reader.requireRange(offset: offset + 4, count: variantCount * 4)
+        try seen.add(variantCount)
 
         let variants = try (0 ..< variantCount).map { index in
             let variantOffset = offset + 4 + index * 4
@@ -307,13 +327,15 @@ public struct TrueTypeMathTableParser {
                 advanceMeasurement: reader.uint16(at: variantOffset + 2),
             )
         }
-        let assembly = try parseOptionalGlyphAssembly(offsetValue: assemblyOffsetValue, parentStart: offset)
+        let assembly = try parseOptionalGlyphAssembly(offsetValue: assemblyOffsetValue, parentStart: offset, seen: &seen)
+        seen.constructions[offset] = (assembly: assembly, variants: variants)
         return TrueTypeMathTable.GlyphConstruction(glyphID: glyphID, assembly: assembly, variants: variants)
     }
 
     private func parseOptionalGlyphAssembly(
         offsetValue: UInt16,
         parentStart: Int,
+        seen: inout SeenOffsets,
     ) throws -> TrueTypeMathTable.GlyphAssembly? {
         guard let offset = try optionalSubtableOffset(
             offsetValue,
@@ -323,9 +345,13 @@ public struct TrueTypeMathTableParser {
         ) else {
             return nil
         }
+        if let assembly = seen.assemblies[offset] {
+            return assembly
+        }
         let italicsCorrection = try mathValueRecord(at: offset, parentStart: offset, parentName: "GlyphAssembly")
         let partCount = try Int(reader.uint16(at: offset + 4))
         try reader.requireRange(offset: offset + 6, count: partCount * 10)
+        try seen.add(partCount)
         let parts = try (0 ..< partCount).map { index in
             let partOffset = offset + 6 + index * 10
             return try TrueTypeMathTable.GlyphPart(
@@ -336,7 +362,9 @@ public struct TrueTypeMathTableParser {
                 partFlags: reader.uint16(at: partOffset + 8),
             )
         }
-        return TrueTypeMathTable.GlyphAssembly(italicsCorrection: italicsCorrection, parts: parts)
+        let assembly = TrueTypeMathTable.GlyphAssembly(italicsCorrection: italicsCorrection, parts: parts)
+        seen.assemblies[offset] = assembly
+        return assembly
     }
 
     private func coverageGlyphIDs(at offset: Int) throws -> [UInt16] {
