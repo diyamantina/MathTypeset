@@ -80,7 +80,8 @@ struct MathOracleDocumentTests {
     /// The field lines of a section that say nothing after the field's name.
     static func emptyFields(in body: String) -> [String] {
         body.split(separator: "\n").map(String.init).filter { line in
-            guard line.hasPrefix("- **") else { return false }
+            // Only the nine fields: the rows of a section may be bullets in bold too.
+            guard fields.contains(where: { line.hasPrefix("- **\($0)") }) else { return false }
             let parts = line.components(separatedBy: ":**")
             return parts.count < 2 || parts.dropFirst().joined().trimmingCharacters(in: .whitespaces).isEmpty
         }
