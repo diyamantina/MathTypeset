@@ -39,7 +39,8 @@ public struct MathParser {
         return ParsedFormula(root: root, linearizedText: MathLinearizer().linearize(root))
     }
 
-    private struct Scanner {
+    /// Internal so that the grammar test can hold its command tables equal to `docs/grammar.md`.
+    struct Scanner {
         var source: String
         var index: String.Index
         var depth = 0
@@ -270,7 +271,9 @@ public struct MathParser {
                 }
                 if controlWord(at: index)?.command == "end" {
                     try consumeControlWord("end")
-                    _ = try parseEnvironmentName()
+                    guard try parseEnvironmentName() == name else {
+                        throw ParseError.unmatchedGroup
+                    }
                     rows.append(row)
                     break
                 }
@@ -520,14 +523,14 @@ public struct MathParser {
             return .sequence(nonEmpty)
         }
 
-        private static let delimiterScales: [String: Double] = [
+        static let delimiterScales: [String: Double] = [
             "big": 1.2, "bigl": 1.2, "bigr": 1.2,
             "Big": 1.8, "Bigl": 1.8, "Bigr": 1.8,
             "bigg": 2.4, "biggl": 2.4, "biggr": 2.4,
             "Bigg": 3.0, "Biggl": 3.0, "Biggr": 3.0,
         ]
 
-        private static let matrixEnvironments: [String: (open: String, close: String, leftAlign: Bool)] = [
+        static let matrixEnvironments: [String: (open: String, close: String, leftAlign: Bool)] = [
             "matrix": ("", "", false),
             "pmatrix": ("(", ")", false),
             "bmatrix": ("[", "]", false),
@@ -537,7 +540,7 @@ public struct MathParser {
             "cases": ("{", "", true),
         ]
 
-        private static let accents: [String: (symbol: String, linearized: String, isOverline: Bool)] = [
+        static let accents: [String: (symbol: String, linearized: String, isOverline: Bool)] = [
             "hat": ("^", "hat", false),
             "widehat": ("^", "hat", false),
             "tilde": ("~", "tilde", false),
@@ -552,7 +555,7 @@ public struct MathParser {
             "overline": ("", "overline", true),
         ]
 
-        private static let symbols: [String: (display: String, linearized: String, isBigOperator: Bool)] = [
+        static let symbols: [String: (display: String, linearized: String, isBigOperator: Bool)] = [
             "alpha": ("α", "alpha", false),
             "beta": ("β", "beta", false),
             "gamma": ("γ", "gamma", false),
@@ -676,7 +679,7 @@ public struct MathParser {
             "inf": ("inf", "inf", true),
         ]
 
-        private static let characterDelimiters: [Character: String?] = [
+        static let characterDelimiters: [Character: String?] = [
             "(": "(",
             ")": ")",
             "[": "[",
@@ -690,7 +693,7 @@ public struct MathParser {
             ".": nil,
         ]
 
-        private static let namedDelimiters: [String: String?] = [
+        static let namedDelimiters: [String: String?] = [
             "langle": "<",
             "rangle": ">",
             "vert": "|",

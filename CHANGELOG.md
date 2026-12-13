@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `docs/grammar.md`, the TeX subset the parser reads, held to the parser by a test. A formula whose `\begin` and `\end`
+  name different environments is now refused; it was typeset as the first of the two.
 - `MathLayout.accentInk`, where the ink of an accent character lies in the face, and `latinModernAccentInk` for Latin
   Modern Math. With it a hat, a tilde, an arrow or a bar stands just above its letter. A hat stood about two thirds of
   an em above an x, into the line above. Without the table the layout is unchanged.

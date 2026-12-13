@@ -36,3 +36,9 @@ Correction after reading the code on 2026-11-24. No parse error carries a positi
 ### Mihaela, 2026-11-26T03:39:05+01:00
 
 Blocked by #2, the MathTypeset 1.0 oracle: the answer key comes before this item (see the checklist in #1).
+
+### 2026-12-13: the grammar
+
+`docs/grammar.md` and `MathGrammarTests`: the productions, the name lists held equal to the parser's tables, and the refused
+forms. A `\begin` closed by another name is now refused; it was accepted. Open: errors carry no position, and the text
+of the limits (`&`, `~`, `%`, `#` drawn as typed) is a decision still to make.
