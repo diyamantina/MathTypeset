@@ -1,11 +1,11 @@
 ---
 number: 2
 title: "MathTypeset 1.0 oracle"
-state: open
+state: closed
 labels: ["before-1.0", "enhancement"]
 assignees: []
 created: 2026-11-24T09:55:10+01:00
-updated: 2026-11-26T03:39:10+01:00
+updated: 2026-12-13
 host: https://codeberg.org/MarkdownPDFHQ/MathTypeset/issues/2
 synced: 2026-11-26T03:39:10+01:00 9c7ef028eccd
 neutralized: 2
@@ -32,3 +32,9 @@ A document in the repository names the five surfaces above (and any the code rev
 ### 2026-12-05
 
 Read at `a764948`. `docs/oracle.md` exists with a test. Two things keep this open: the linearizer and the metrics have no section of their own (they are named inside other sections), and section 3 still says there are no atom classes and no spacing table, above the rows that describe both.
+
+### 2026-12-13: done
+
+`docs/oracle.md` now has seven sections, the five surfaces of this issue among them: the linearizer (6) and the metrics (7) have their own, and section 3 no longer says there are no atom classes. `MathOracleDocumentTests` fails on a missing field and on an empty one (planted and caught). The eight issues that wait for this one carry their note. Commits `dfa4350` and `25463b4`; 80 tests passed.
+
+Closing this does not say the answer keys are strong: sections 2, 4 and 5 state themselves as weak or absent, and issues 4, 9 and 10 are where they are built.

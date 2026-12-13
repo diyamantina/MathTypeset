@@ -19,7 +19,7 @@ The checklist of everything that must be closed or decided before MathTypeset 1.
 
 Read from the files at `a764948`; nothing was built or run. A box is ticked only when the whole acceptance of its issue is met.
 
-17 items: done 0, partly done 8, not started 9.
+17 items: done 1, partly done 7, not started 9 (on 2026-12-13 only the line of #2 was read again).
 
 ### Gate
 
@@ -27,7 +27,7 @@ MathTypeset goes to 1.0 together with TileDown and MarkdownPDF. None of the thre
 
 ### First: the oracle
 
-- [ ] #2 MathTypeset 1.0 oracle: the answer key of every correctness surface, stated before the work. The items marked "blocked by #2" below wait for it. (partly done: the linearizer and the metrics have no section of their own)
+- [x] #2 MathTypeset 1.0 oracle: the answer key of every correctness surface, stated before the work. The items marked "blocked by #2" below waited for it. (done 2026-12-13)
 
 ### Promise
 
