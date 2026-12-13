@@ -5,8 +5,29 @@
 # engine package lands.
 #
 # Install (per repo): git config core.hooksPath .githooks
+#
+# A machine that keeps build output away from the home folder names its flags in the environment: SWIFT_ARGS for
+# `swift build` and `swift test` (for example --cache-path, --config-path, --security-path), SWIFTFORMAT_ARGS and
+# SWIFTLINT_ARGS for the two checkers. Each is split at spaces. Unset, the tools use their defaults.
 
 set -u
+
+# Git gives one line for each ref: local ref, local object, remote ref, remote object. A deleted ref has an object of
+# zeros. A push that only deletes carries no commit, so there is nothing to check. Run by hand, with no lines, the gates
+# run.
+if [ ! -t 0 ]; then
+  SEEN=0
+  CARRIES=0
+  while read -r _ local_oid _ _; do
+    SEEN=1
+    case "$local_oid" in
+      *[!0]*) CARRIES=1 ;;
+    esac
+  done
+  if [ "$SEEN" -eq 1 ] && [ "$CARRIES" -eq 0 ]; then
+    exit 0
+  fi
+fi
 
 # Git exports these variables to a hook. SwiftPM runs git itself to check out the packages this one depends on, and with
 # them set those git calls read this repository's object store instead of their own ("unable to read tree"), so a cold
@@ -24,16 +45,16 @@ bash scripts/check-namespacing.sh || FAIL=1
 # Swift gates, only when the package exists.
 if [ -f Package.swift ]; then
   if command -v swiftformat >/dev/null 2>&1; then
-    swiftformat . --config .swiftformat --lint || FAIL=1
+    swiftformat . --config .swiftformat --lint ${SWIFTFORMAT_ARGS:-} || FAIL=1
   else
     echo "pre-push: swiftformat not installed, skipping format check" >&2
   fi
   if command -v swiftlint >/dev/null 2>&1; then
-    swiftlint --config .swiftlint.yml --strict || FAIL=1
+    swiftlint --config .swiftlint.yml --strict ${SWIFTLINT_ARGS:-} || FAIL=1
   else
     echo "pre-push: swiftlint not installed, skipping lint check" >&2
   fi
-  ( swift build && swift test ) || FAIL=1
+  ( swift build ${SWIFT_ARGS:-} && swift test ${SWIFT_ARGS:-} ) || FAIL=1
 fi
 
 if [ "$FAIL" -ne 0 ]; then
