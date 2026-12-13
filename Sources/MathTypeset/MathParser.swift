@@ -449,15 +449,27 @@ public struct MathParser {
             }
             index = source.index(after: index)
             var text = ""
-            while index < source.endIndex, source[index] != "}" {
-                text.append(source[index])
+            // Braces group as in TeX: they nest and are not drawn. An escaped brace is the brace; any other backslash is
+            // kept as typed.
+            var open = 1
+            while index < source.endIndex {
+                let character = source[index]
                 index = source.index(after: index)
+                if character == "\\", index < source.endIndex, source[index] == "{" || source[index] == "}" {
+                    text.append(source[index])
+                    index = source.index(after: index)
+                } else if character == "{" {
+                    open += 1
+                } else if character == "}" {
+                    open -= 1
+                    if open == 0 {
+                        return text
+                    }
+                } else {
+                    text.append(character)
+                }
             }
-            guard index < source.endIndex else {
-                throw ParseError.unmatchedGroup
-            }
-            index = source.index(after: index)
-            return text
+            throw ParseError.unmatchedGroup
         }
 
         private mutating func parseScriptBody(_ marker: Character) throws -> MathNode {

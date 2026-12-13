@@ -1358,7 +1358,12 @@ formula \begin{pmatrix} a & b \\ c \end{pmatrix} \begin{matrix}\end{matrix} \beg
     text 57.699999999999996 3.6999999999999993 10.0 regular 0.0 0.0,0.0,0.0 " "
     text 57.699999999999996 -8.7 10.0 regular 0.0 0.0,0.0,0.0 " "
 formula \text{a {b} c}
-  error unexpectedGroupClose
+  text "a b c"
+  tree (upright "a b c")
+  inline 25.0 7.199999999999999 2.2
+    text 0.0 0.0 10.0 regular 0.0 0.0,0.0,0.0 "a b c"
+  display 25.0 7.199999999999999 2.2
+    text 0.0 0.0 10.0 regular 0.0 0.0,0.0,0.0 "a b c"
 formula \begin{matrix} a
   error unmatchedGroup
 formula \left x \right)

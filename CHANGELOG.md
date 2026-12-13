@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A formula nested thousands deep overflowed the stack and ended the program. The parser now refuses more than
   `MathParser.maximumNesting` (50) levels with `ParseError.nestingTooDeep`. Code that switches over every
   `ParseError` needs the new case.
+- Braces inside `\text{...}` were refused. They now group and are not drawn, and `\{` and `\}` are the braces.
 - A small malformed font could make the MATH table reader build very large arrays, because many glyphs may name
   overlapping constructions. Each offset is now read once, and a table whose constructions and kern tables hold more
   entries than it has bytes is refused (`constructions and kern tables overlap`).
