@@ -1,6 +1,6 @@
 ---
 title: "A formula with \\boxed or \\textcolor is printed as its source"
-state: open
+state: closed
 labels: ["gap"]
 created: 2026-12-13
 updated: 2026-12-13
@@ -39,3 +39,7 @@ colour's components; exact linearized text. Planted fault: a box that does not e
 Done in MathTypeset (`50c9b17`) and MarkdownPDF (`dba05f3`). `\color` stays refused. Open: the web output of TileDown,
 which needs TileDown's MathTypeset pin to move; the pin also brings the integral limits change, so it waits for the
 owner's word on that.
+
+The owner: "yes, I accept the integral limits, do TileDown's web part". Done in TileDown (`d266835`): the pins moved,
+MathML and SVG draw the frame and the colour. Held by `MathBoxedColorTests`, the renderer tests of MarkdownPDF and the
+TileMath tests. Closed.
