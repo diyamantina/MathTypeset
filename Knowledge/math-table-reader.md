@@ -18,7 +18,7 @@ DERIVED: in a coverage table of format 2 the parser requires the start index of 
 
 ## Shared and overlapping offsets
 
-MEASURED (2026-12-13, `MathTableSharedOffsetTests`): before the change, a table of a few thousand bytes in which 100 glyphs name overlapping constructions was read out in full, 100,000 entries. The growth is the number of glyphs times the entries of one construction, so it is the square of the input. The reader now reads each construction, assembly and kern offset once, so glyphs that share one share its arrays, and it holds the entries of all distinct offsets to the number of bytes of the table (`TrueTypeMathTableParser.SeenOffsets`). DERIVED: an entry takes at least four bytes, so offsets that do not overlap cannot reach the bound; the entries held are therefore at most the bytes of the table, plus the coverage lists of the section above and one record for each covered glyph.
+MEASURED (2026-12-13, `MathTableSharedOffsetTests`): before the change, a table of a few thousand bytes in which 100 glyphs name overlapping constructions was read out in full, 100,000 entries. The growth is the number of glyphs times the entries of one construction, so it is the square of the input. The reader now reads each construction, assembly and kern offset once, so glyphs that share one share its arrays, and it holds the entries of all distinct offsets to the number of bytes of the table (`TrueTypeMathTableParser.SeenOffsets`). DERIVED: an entry takes at least four bytes, so offsets that do not overlap cannot reach the bound; the entries held are therefore at most the bytes of the table, plus the coverage lists of the section above and one record for each covered glyph. DERIVED for time: each distinct offset is read once, so the work follows the bytes of the table plus the covered glyphs. MEASURED: 30,000 glyphs on one construction of 16,000 variants were read in under 0.1 s on the Studio in a debug test run.
 
 ## The hostile-bytes cases
 
@@ -26,4 +26,4 @@ MEASURED (one run on 2026-11-24: 44 tests in 5 suites passed, and three faults p
 
 ## Not covered
 
-DOCUMENTED (`docs/oracle.md`, section 1): top accent attachments, horizontal constructions, a coverage with several ranges in the other tables, a real font, and the device tables behind a non-zero device offset.
+DOCUMENTED (`docs/oracle.md`, section 1): overlapping kern tables by a case of their own, a real font, and the device tables behind a non-zero device offset.

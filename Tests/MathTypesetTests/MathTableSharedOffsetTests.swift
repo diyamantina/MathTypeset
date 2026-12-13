@@ -54,6 +54,17 @@ struct MathTableSharedOffsetTests {
         #expect(table.variants.verticalConstructions.map(\.glyphID) == (0 ..< 100).map { UInt16($0) })
     }
 
+    /// The time bound: each distinct offset is read once, so the work follows the bytes. Here 30,000 glyphs name one
+    /// construction of 16,000 variants, the largest the 16-bit offsets allow at this shape; read once per glyph it would
+    /// be 480 million entries. The limit is a ceiling far above the time it takes, not a measurement.
+    @Test("thirty thousand glyphs on one large construction end inside a minute", .timeLimit(.minutes(1)))
+    func largestShared() throws {
+        let bytes = Self.variants(glyphs: 30000, count: 16000, step: 0)
+        let table = try TrueTypeMathTableParser(bytes: bytes, numGlyphs: 65535).parse()
+        #expect(table.variants.verticalConstructions.count == 30000)
+        #expect(table.variants.verticalConstructions.last?.variants.count == 16000)
+    }
+
     @Test("a hundred overlapping constructions are refused by name, not read out")
     func overlappingConstructions() {
         let expected = TrueTypeFontError.malformedTable(tag: "MATH", reason: "constructions and kern tables overlap")

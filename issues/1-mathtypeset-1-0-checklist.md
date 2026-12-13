@@ -19,7 +19,7 @@ The checklist of everything that must be closed or decided before MathTypeset 1.
 
 Read from the files at `a764948`; nothing was built or run. A box is ticked only when the whole acceptance of its issue is met.
 
-17 items: done 1, partly done 7, not started 9 (on 2026-12-13 only the line of #2 was read again).
+17 items: done 2, partly done 6, not started 9 (on 2026-12-13 only the lines of #2 and #8 were read again).
 
 ### Gate
 
@@ -41,7 +41,7 @@ MathTypeset goes to 1.0 together with TileDown and MarkdownPDF. None of the thre
 - [ ] #5 The layout rules are a table against the TeXbook math layout, each rule tested by a hand-computed example (partly done: atom classes and spacing)
 - [ ] #6 Layout arithmetic is integer, or a proof that the floating-point path is identical on every platform (not started)
 - [ ] #7 The font parameters are read from the font's own MATH constants, and each is measured against its source (partly done)
-- [ ] #8 The OpenType MATH table parser reads hostile bytes without a crash (partly done)
+- [x] #8 The OpenType MATH table parser reads hostile bytes without a crash (done 2026-12-13)
 - [ ] #18 Spacing and any breaking claim are checked by a slow exhaustive reference on small inputs (partly done)
 - [ ] #9 A torture test: one adversarial formula that uses every feature and every edge at once (not started)
 - [ ] #10 Determinism: the same input and version give byte-identical output on every machine (not started)

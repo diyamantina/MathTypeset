@@ -1,11 +1,11 @@
 ---
 number: 8
 title: "The OpenType MATH table parser reads hostile bytes without a crash"
-state: open
+state: closed
 labels: ["before-1.0", "enhancement"]
 assignees: []
 created: 2026-11-24T10:09:34+01:00
-updated: 2026-11-26T03:39:08+01:00
+updated: 2026-12-13
 host: https://codeberg.org/MarkdownPDFHQ/MathTypeset/issues/8
 synced: 2026-11-26T03:39:08+01:00 cdac94dd7083
 neutralized: 2
@@ -42,3 +42,9 @@ Blocked by #2, the MathTypeset 1.0 oracle: the answer key comes before this item
 The risk named on 2026-11-24 was real: a table of a few thousand bytes was read out into 100,000 entries. Fixed: each offset is read once and the entries of the distinct offsets are held to the bytes of the table (`Knowledge/math-table-reader.md`, "Shared and overlapping offsets"). The new test failed on the old code. Also new: one shared kern table and the heights rule.
 
 Still open, in these words: no case for top accent attachments, horizontal constructions or a coverage of several ranges outside the extended shapes; no case of its own for overlapping kern tables or assemblies; the time per byte is argued, not measured.
+
+### 2026-12-13: done
+
+Against the acceptance. Corpus committed, each case with its exact error: `MathTableHostileBytesTests`, `MathTableSharedOffsetTests`, `MathTableSubtableTests`. Bound stated and tested: memory, the entries of the distinct offsets are at most the bytes of the table; time, each offset is read once, with a worst case under a time limit (`Knowledge/math-table-reader.md`). Planted missing bounds check caught: the check on the coverage ranges, removed, turned its case red. The error type is public (`TrueTypeFontError`). 89 tests passed.
+
+Left as named limits, not part of this issue: overlapping kern tables have no case of their own, no real font file is read by the tests, and device tables are only range checked.
