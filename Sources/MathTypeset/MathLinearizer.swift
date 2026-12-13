@@ -45,14 +45,46 @@ public struct MathLinearizer {
         }
     }
 
+    /// The base of a script. A base of several atoms is bracketed, so that `{ab}^2` does not read as `ab^2`; one that
+    /// already stands inside its own fences is left as it is.
     private func parenthesizedIfNeeded(_ node: MathNode) -> String {
-        switch node {
-        case .sequence:
-            let text = linearize(node)
-            return text.contains(" ") ? "(\(text))" : text
-        default:
-            return linearize(node)
+        let text = linearize(node)
+        guard atomCount(of: node) > 1, !isFenced(text) else {
+            return text
         }
+        return "(\(text))"
+    }
+
+    /// How many drawn atoms `node` holds: the children of a sequence, through nested sequences, spaces not counted.
+    private func atomCount(of node: MathNode) -> Int {
+        switch node {
+        case let .sequence(children):
+            children.reduce(0) { $0 + atomCount(of: $1) }
+        case .space:
+            0
+        default:
+            1
+        }
+    }
+
+    /// Whether the first character of `text` is an opening bracket that the last character closes.
+    private func isFenced(_ text: String) -> Bool {
+        let closers: [Character: Character] = ["(": ")", "[": "]", "{": "}"]
+        guard let open = text.first, let close = closers[open], text.last == close else {
+            return false
+        }
+        var depth = 0
+        for (offset, character) in text.enumerated() {
+            if character == open {
+                depth += 1
+            } else if character == close {
+                depth -= 1
+                if depth == 0 {
+                    return offset == text.count - 1
+                }
+            }
+        }
+        return false
     }
 
     private func collapseSpaces(_ text: String) -> String {

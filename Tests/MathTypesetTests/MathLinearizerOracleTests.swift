@@ -18,7 +18,21 @@ struct MathLinearizerOracleTests {
         ("radical", .radical(radicand: x), "sqrt(x)"),
         ("subscript then superscript", .scripts(base: x, subscript: two, superscript: two), "x_{2}^{2}"),
         ("no scripts", .scripts(base: x, subscript: nil, superscript: nil), "x"),
-        ("base of one word", .scripts(base: .sequence([x, x]), subscript: nil, superscript: two), "xx^{2}"),
+        // A base of several atoms is bracketed, so that `{ab}^2` does not read as `ab^2`.
+        ("base of two atoms", .scripts(base: .sequence([x, x]), subscript: nil, superscript: two), "(xx)^{2}"),
+        ("base of one atom", .scripts(base: .sequence([x]), subscript: nil, superscript: two), "x^{2}"),
+        ("one atom and a space", .scripts(base: .sequence([x, .space(em: 1)]), subscript: nil, superscript: two), "x^{2}"),
+        ("nested group", .scripts(base: .sequence([.sequence([x, two])]), subscript: two, superscript: nil), "(x2)_{2}"),
+        (
+            "base inside its own fences",
+            .scripts(base: .sequence([.text("("), x, two, .text(")")]), subscript: nil, superscript: two),
+            "(x2)^{2}"
+        ),
+        (
+            "two fenced parts are not one fence",
+            .scripts(base: .sequence([.text("("), x, .text(")"), .text("("), x, .text(")")]), subscript: nil, superscript: two),
+            "((x)(x))^{2}"
+        ),
         ("base with a space", .scripts(base: .sequence([x, .space(em: 1), x]), subscript: nil, superscript: two), "(x x)^{2}"),
         ("accent", .accent(symbol: "^", linearized: "hat", isOverline: false, base: x), "hat(x)"),
         ("matrix without fences", .matrix(rows: [[x, two], [two, x]], open: "", close: "", leftAlign: false), "matrix(x, 2; 2, x)"),

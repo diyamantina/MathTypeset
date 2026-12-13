@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `\vec` draws a small arrow over the letter. It drew a greater-than sign. A font without the arrow, and the ASCII
   fallback, keep the greater-than sign.
+- The plain text of a formula brackets a base of several atoms: `{a+b}^2` is now `(a+b)^{2}`, where it read `a+b^{2}`,
+  the same as `a+b^2`. A base already inside its own fences is not bracketed again.
 
 ### Changed
 
