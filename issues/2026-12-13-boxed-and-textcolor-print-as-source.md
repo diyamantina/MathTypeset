@@ -31,3 +31,11 @@ unsupported.
 
 The reference is the closed form of the box (the content's box plus the frame rule and separation) and the named
 colour's components; exact linearized text. Planted fault: a box that does not enclose its content is seen.
+
+## Comments
+
+### 2026-12-13
+
+Done in MathTypeset (`50c9b17`) and MarkdownPDF (`dba05f3`). `\color` stays refused. Open: the web output of TileDown,
+which needs TileDown's MathTypeset pin to move; the pin also brings the integral limits change, so it waits for the
+owner's word on that.
