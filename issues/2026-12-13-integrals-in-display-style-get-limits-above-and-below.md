@@ -1,6 +1,6 @@
 ---
 title: "In display style the limits of an integral are set above and below, not beside"
-state: open
+state: closed
 labels: ["before-1.0", "bug"]
 created: 2026-12-13T00:00:00+01:00
 updated: 2026-12-13T00:00:00+01:00
@@ -20,3 +20,8 @@ the integral are centred below and above it.
 
 A display integral has its scripts beside it, a test says so by coordinates, and the expected file is updated with a
 reviewed diff.
+
+## Comments
+
+2026-12-13: fixed. `\int` and `\oint` keep their scripts beside the sign; `MathIntegralLimitsTests` holds it and the
+torture answer changed only on the lines with an integral's scripts.

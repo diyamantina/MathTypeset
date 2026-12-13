@@ -498,7 +498,8 @@ public struct MathLayout {
         size: Double,
         displayStyle: Bool,
     ) throws -> MathBox {
-        if displayStyle, base.isBigOperator {
+        let isDisplayOperator = displayStyle && base.isBigOperator
+        if isDisplayOperator, !base.keepsScriptsBeside {
             return try layoutLimits(
                 base: base,
                 lower: subscriptNode,
@@ -507,7 +508,9 @@ public struct MathLayout {
             )
         }
 
-        let baseBox = try layout(base, size: size, displayStyle: displayStyle)
+        // A display integral is drawn large, like the other display operators, with its scripts beside it.
+        let baseSize = isDisplayOperator ? metrics.displayOperatorSize(size: size) : size
+        let baseBox = try layout(base, size: baseSize, displayStyle: displayStyle && !isDisplayOperator)
         let scriptSize = metrics.scriptSize(size: size)
         let subscriptBox = try subscriptNode.map { try scripted().layout($0, size: scriptSize, displayStyle: false) }
         let superscriptBox = try superscriptNode.map { try scripted().layout($0, size: scriptSize, displayStyle: false) }
@@ -584,6 +587,14 @@ private extension Character {
 }
 
 private extension MathNode {
+    /// The integrals, which TeX declares `\nolimits`.
+    var keepsScriptsBeside: Bool {
+        if case let .symbol(display, _, _) = self {
+            return display == "\u{222B}" || display == "\u{222E}"
+        }
+        return false
+    }
+
     var isBigOperator: Bool {
         if case let .symbol(_, _, isBigOperator) = self {
             return isBigOperator
