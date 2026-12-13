@@ -91,7 +91,7 @@ The 51 value records of MathConstants, their place, their byte offset from the s
 - **Authority today:** 12 layout tests with hand-written numbers. There is no table of the rules, no reference implementation, and no slow exhaustive reference. Issues 5 and 18 add them.
 - **Equivalence:** exact on integers, or a tolerance derived and named (issue 6); today the arithmetic is floating point on one path.
 - **Failure report:** none: the layout does not report that a rule is missing.
-- **Classification:** laid out by a rule, or laid out by a fixed constant where the rule is missing. MEASURED (read in the sources): there are no atom classes, no inter-atom spacing table, no four-level style cascade and no cramped form; `\left` and `\right` do not grow.
+- **Classification:** laid out by a rule, or laid out by a fixed constant where the rule is missing. MEASURED (read in the sources): atom classes and the spacing table exist (slice 1, below); there is no four-level style cascade and no cramped form, and `\left` and `\right` do not grow.
 - **Negative controls:** none.
 - **Parity:** not applicable.
 - **Status:** no answer key. Issues 5, 6, 18 wait for this section; the engine slices 1 to 4 each start by writing their rows here.
@@ -114,7 +114,7 @@ The 51 value records of MathConstants, their place, their byte offset from the s
 
 - **Question:** does a consumer get boxes whose numbers follow from the contract, and plain text that is the formula's text?
 - **Input domain:** `MathBox`, `MathRun`, `MathLinearizer`, and the contract in the documentation catalogue.
-- **Authority today:** the tests of the layout read boxes; the linearizer has no test of its own. DOCUMENTED: the contract and the README say `baselineOffset` is used for scripts, and MEASURED (read in the sources) the layout never sets it.
+- **Authority today:** the tests of the layout read boxes; the linearizer has its own section (6). DOCUMENTED: the contract and the README say `baselineOffset` is used for scripts, and MEASURED (read in the sources) the layout never sets it.
 - **Equivalence:** exact on box numbers.
 - **Failure report:** none.
 - **Classification:** not classified.
@@ -134,6 +134,30 @@ The 51 value records of MathConstants, their place, their byte offset from the s
 - **Parity:** the decision of an Apple counterpart waits for a paired release measurement (issue 11).
 - **Status:** no answer key.
 
+## 6. The linearizer: the formula as plain text
+
+- **Question:** does the plain text of a parsed tree say the formula it came from?
+- **Input domain:** every case of `MathNode`; `Sources/MathTypeset/MathLinearizer.swift`.
+- **Authority:** hand-written text, one row for every kind of node, in `Tests/MathTypesetTests/MathLinearizerOracleTests.swift`, and the parser tests that read `linearizedText`.
+- **Equivalence:** exact on the string.
+- **Failure report:** none: the linearizer has no error; a row that differs names its kind.
+- **Classification:** linearized. Every kind of node has a row.
+- **Negative controls:** MEASURED (planted once by hand and reverted, 2026-12-13): the two parts of a fraction swapped turned the fraction row red, and two parser tests.
+- **Parity:** not applicable.
+- **Status:** one row per kind. NOT covered: whether the text of a nested formula is unambiguous (a base made of several atoms is bracketed only when its text holds a space); no grammar of the plain text is written.
+
+## 7. The metrics: font constants to layout parameters
+
+- **Question:** does every layout parameter follow from the font's constants, the size and the units per em, or from a fixed fraction of the size where the font gives none?
+- **Input domain:** `MathLayoutMetrics` with and without constants; `Sources/MathTypeset/MathLayoutMetrics.swift`.
+- **Authority:** closed forms in `Tests/MathTypesetTests/MathMetricsOracleTests.swift`: all 24 parameters at size 1000, without a font and with the constants of the table fixture at 1000 units per em. The fixed fractions are the code's own choices written out: no book or font is their source (UNVERIFIED as typography).
+- **Equivalence:** a tolerance of 1e-9: each parameter is at most two floating point operations on integers below 2000 and a size of 1000.
+- **Failure report:** none: the metrics silently use the fraction.
+- **Classification:** from the font, or from a fraction. A constant of zero or less is read as absent, which differs from the font when the font says zero (see `issues/`).
+- **Negative controls:** MEASURED (planted once by hand and reverted, 2026-12-13): the fraction padding changed from 0.22 to 0.23 turned both metric tables red.
+- **Parity:** not applicable.
+- **Status:** the mapping is pinned; whether each parameter uses the right constant of the specification is issue 7.
+
 ## The check
 
-`Tests/MathTypesetTests/MathOracleDocumentTests.swift` fails when a section lacks one of the nine fields, when the table of the 51 value records disagrees with the enumeration of the constants in place, name or byte offset, or with the closed form of the fixture.
+`Tests/MathTypesetTests/MathOracleDocumentTests.swift` fails when a section lacks one of the nine fields or leaves one empty, when the table of the 51 value records disagrees with the enumeration of the constants in place, name or byte offset, or with the closed form of the fixture.

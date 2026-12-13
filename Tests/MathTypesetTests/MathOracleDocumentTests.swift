@@ -47,7 +47,7 @@ struct MathOracleDocumentTests {
 
     static let surfaces = [
         "The font table reader", "The parser of the TeX subset", "The layout rules",
-        "The measurement contract and the output boxes", "Determinism and numeric behaviour",
+        "The measurement contract and the output boxes", "Determinism and numeric behaviour", "The linearizer", "The metrics",
     ]
 
     @Test("the document has a section for each surface, in order")
@@ -75,6 +75,29 @@ struct MathOracleDocumentTests {
                 }
             }
         }
+    }
+
+    /// The field lines of a section that say nothing after the field's name.
+    static func emptyFields(in body: String) -> [String] {
+        body.split(separator: "\n").map(String.init).filter { line in
+            guard line.hasPrefix("- **") else { return false }
+            let parts = line.components(separatedBy: ":**")
+            return parts.count < 2 || parts.dropFirst().joined().trimmingCharacters(in: .whitespaces).isEmpty
+        }
+    }
+
+    @Test("no field of any section is empty")
+    func noEmptyField() throws {
+        for section in try Self.sections(in: Self.documentText()) {
+            #expect(Self.emptyFields(in: section.body).isEmpty, "section \(section.title): \(Self.emptyFields(in: section.body))")
+        }
+    }
+
+    @Test("planted fault: an empty field is found")
+    func plantedEmptyField() throws {
+        let text = try Self.documentText().replacingOccurrences(of: "- **Parity:** not applicable.", with: "- **Parity:** ")
+        let found = Self.sections(in: text).flatMap { Self.emptyFields(in: $0.body) }
+        #expect(!found.isEmpty, "an emptied field must be found")
     }
 
     @Test("the table of the 51 value records is the enumeration's order, offsets and closed form")
