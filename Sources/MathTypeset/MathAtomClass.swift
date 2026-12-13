@@ -56,6 +56,8 @@ enum MathAtomClass: Equatable {
         "\u{03B6}", "\u{03B7}", "\u{03B9}", "\u{03BA}", "\u{03BD}", "\u{03BE}", "\u{03C1}", "\u{03C4}", "\u{03C5}", "\u{03C7}",
         "\u{03C8}", "\u{03D5}", "\u{03D1}", "\u{039E}", "\u{03A8}", "\u{03A5}", "\u{221E}", "\u{2205}", "\u{2200}", "\u{2203}",
         "\u{2207}", "\u{2202}", "\u{2220}", "\u{2032}", "\u{210F}", "\u{2113}", "\u{2135}",
+        // The variants of pi, rho and sigma.
+        "\u{03D6}", "\u{03F1}", "\u{03C2}",
     ]
 
     /// Symbols that are inner: the ellipses (`\ldots`, `\cdots` and `\dots` are `\mathinner` in plain TeX).

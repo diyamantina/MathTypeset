@@ -32,3 +32,9 @@ A test runs the torture input twice in one process and compares, a script runs i
 ### Mihaela, 2026-11-26T03:39:09+01:00
 
 Blocked by #2, the MathTypeset 1.0 oracle: the answer key comes before this item (see the checklist in #1).
+
+### 2026-12-13: one platform measured
+
+On macOS the committed answer of #9 is reproduced on repeated runs, twice within one process, and under another locale,
+time zone and working folder; an order taken from a set turns the test red. Open: the Linux run, which the CI workflow
+`swift-linux.yml` makes on a push to main.

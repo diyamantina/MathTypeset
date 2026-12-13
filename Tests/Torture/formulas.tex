@@ -1,0 +1,49 @@
+% One formula a line. A line that starts with % is a comment. Every command of the parser appears at least once
+% (MathTortureTests checks that). The expected output is expected.txt beside this file.
+\alpha \beta \gamma \delta \epsilon \theta \lambda \mu \pi \sigma \phi \omega
+\Gamma \Delta \Theta \Lambda \Pi \Sigma \Phi \Omega \Xi \Psi \Upsilon
+\zeta \eta \iota \kappa \nu \xi \rho \tau \upsilon \chi \psi
+\varepsilon \varphi \vartheta \varpi \varrho \varsigma
+a \leq b \le c \geq d \ge e \neq f \times g \cdot h \pm i \infty
+a \rightarrow b \to c \approx d \equiv e \sim f \propto g \ll h \gg i
+a \subset b \supset c \subseteq d \supseteq e \in f \notin g \ni h
+a \mid b \parallel c \leftarrow d \gets e \leftrightarrow f \Rightarrow g \Leftarrow h \Leftrightarrow i \mapsto j
+a \div b \ast c \star d \circ e \bullet f \oplus g \ominus h \otimes i \cup j \cap k \wedge l \vee m
+\emptyset \forall \exists \nabla \partial \angle \ldots \cdots \dots \prime \hbar \ell \aleph
+\sin x + \cos y + \tan z + \cot a + \sec b + \csc c + \log d + \ln e + \exp f + \deg g + \gcd h
+\sum_{i=1}^{n} \prod_{j} \int_0^1 \oint \coprod \bigcup \bigcap \lim_{x \to 0} \max \min \sup \inf
+\frac{\frac{1}{2}}{\sqrt{x^2 + y_1}} + x_i^2 + {a+b}^{c_{d^e}}
+\hat{x} \widehat{AB} \tilde{y} \widetilde{CD} \vec{v} \dot{a} \ddot{b} \check{c} \acute{d} \grave{e} \bar{f} \overline{gh}
+\left(\frac{1}{2}\right) \left[x\right] \left\{y\right\} \left|z\right| \left\langle w\right\rangle \left. u \right/ \left\lvert v \right\rvert \left\vert t \right\backslash \left< s \right>
+\big( \Big[ \bigg\{ \Biggl| \bigl( \Bigl( \biggl( \Biggl( \bigr) \Bigr) \biggr) \Biggr) \Bigg)
+\begin{matrix} 1 & 0 \\ 0 & 1 \end{matrix} \begin{pmatrix} a \end{pmatrix} \begin{bmatrix} b & c \end{bmatrix}
+\begin{Bmatrix} d \\ e \end{Bmatrix} \begin{vmatrix} f \end{vmatrix} \begin{Vmatrix} g \end{Vmatrix}
+|x| = \begin{cases} x & x \geq 0 \\ -x & x < 0 \end{cases}
+\operatorname{argmax}_x f(x) \quad \text{max error} \qquad \text{ } 1{,}5 {-} {=}
+a\,b\:c\;d\!e\ f \{ \} \_ \^ \$ \\
+  -x + 1 - 2 = -y , z ; (w) [v] < u >
+x^{} y_{} {} z
+\frac{}{}
+% Refused, each by name.
+\unknown
+\begin{unknownenv} a \end{unknownenv}
+\frac{1}
+x^2^3
+x_1_2
+x^
+{a
+a}
+\left( a
+\right) a
+\newcommand{a}{b}
+\#
+\
+% Nesting at the documented depth and one beyond it.
+{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{x}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}
+{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{x}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}
+% Typed Unicode, a combining mark, a joined emoji, ragged and empty environments.
+x ≤ y × α é x̂ 👩‍👩‍👧 𝑥 −
+\begin{pmatrix} a & b \\ c \end{pmatrix} \begin{matrix}\end{matrix} \begin{cases} \\ \end{cases}
+\text{a {b} c}
+\begin{matrix} a
+\left x \right)
