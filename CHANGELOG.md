@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Modern Math. With it a hat, a tilde, an arrow or a bar stands just above its letter. A hat stood about two thirds of
   an em above an x, into the line above. Without the table the layout is unchanged.
 - The commands `\varpi`, `\varrho` and `\varsigma`. A formula that used one did not parse.
+- `\boxed` and `\textcolor` with the base colour names of `xcolor`. `MathNode` gains the cases `boxed` and `colored`,
+  and `MathParser.ParseError` gains `unknownColor`: a consumer that switches over either has new cases to handle.
 
 ### Fixed
 

@@ -1254,6 +1254,172 @@ formula \frac{}{}
     rule 0.0 -0.225 4.4 0.45 0.0,0.0,0.0
   display 4.4 2.625 2.625
     rule 0.0 -0.225 4.4 0.45 0.0,0.0,0.0
+formula \boxed{x} \boxed{\frac{a}{b}}^2 \boxed{}
+  text "boxed(x) boxed(frac(a, b))^{2} boxed()"
+  tree (sequence (boxed (text "x")) (text " ") (scripts (boxed (fraction (text "a") (text "b"))) - (text "2")) (text " ") (boxed (sequence)))
+  inline 38.1 13.732999999999999 13.733
+    rule 0.0 10.2 11.8 0.4 0.0,0.0,0.0
+    rule 0.0 -5.6 11.8 0.4 0.0,0.0,0.0
+    rule 0.0 -5.6 0.4 16.2 0.0,0.0,0.0
+    rule 11.4 -5.6 0.4 16.2 0.0,0.0,0.0
+    text 3.4 0.0 10.0 regular 0.0 0.0,0.0,0.0 "𝑥"
+    rule 11.8 13.332999999999998 15.3 0.4 0.0,0.0,0.0
+    rule 11.8 -13.733 15.3 0.4 0.0,0.0,0.0
+    rule 11.8 -13.733 0.4 27.466 0.0,0.0,0.0
+    rule 26.700000000000003 -13.733 0.4 27.466 0.0,0.0,0.0
+    rule 15.200000000000001 -0.225 8.5 0.45 0.0,0.0,0.0
+    text 17.4 4.429 8.2 regular 0.0 0.0,0.0,0.0 "𝑎"
+    text 17.4 -8.529 8.2 regular 0.0 0.0,0.0,0.0 "𝑏"
+    text 27.900000000000002 7.965139999999999 6.800000000000001 regular 0.0 0.0,0.0,0.0 "2"
+    rule 31.3 3.0 6.8 0.4 0.0,0.0,0.0
+    rule 31.3 -3.4 6.8 0.4 0.0,0.0,0.0
+    rule 31.3 -3.4 0.4 6.8 0.0,0.0,0.0
+    rule 37.7 -3.4 0.4 6.8 0.0,0.0,0.0
+  display 38.1 13.732999999999999 13.733
+    rule 0.0 10.2 11.8 0.4 0.0,0.0,0.0
+    rule 0.0 -5.6 11.8 0.4 0.0,0.0,0.0
+    rule 0.0 -5.6 0.4 16.2 0.0,0.0,0.0
+    rule 11.4 -5.6 0.4 16.2 0.0,0.0,0.0
+    text 3.4 0.0 10.0 regular 0.0 0.0,0.0,0.0 "𝑥"
+    rule 11.8 13.332999999999998 15.3 0.4 0.0,0.0,0.0
+    rule 11.8 -13.733 15.3 0.4 0.0,0.0,0.0
+    rule 11.8 -13.733 0.4 27.466 0.0,0.0,0.0
+    rule 26.700000000000003 -13.733 0.4 27.466 0.0,0.0,0.0
+    rule 15.200000000000001 -0.225 8.5 0.45 0.0,0.0,0.0
+    text 17.4 4.429 8.2 regular 0.0 0.0,0.0,0.0 "𝑎"
+    text 17.4 -8.529 8.2 regular 0.0 0.0,0.0,0.0 "𝑏"
+    text 27.900000000000002 7.965139999999999 6.800000000000001 regular 0.0 0.0,0.0,0.0 "2"
+    rule 31.3 3.0 6.8 0.4 0.0,0.0,0.0
+    rule 31.3 -3.4 6.8 0.4 0.0,0.0,0.0
+    rule 31.3 -3.4 0.4 6.8 0.0,0.0,0.0
+    rule 37.7 -3.4 0.4 6.8 0.0,0.0,0.0
+  ascii, accent ink 38.1 13.732999999999999 13.733
+    rule 0.0 10.2 11.8 0.4 0.0,0.0,0.0
+    rule 0.0 -5.6 11.8 0.4 0.0,0.0,0.0
+    rule 0.0 -5.6 0.4 16.2 0.0,0.0,0.0
+    rule 11.4 -5.6 0.4 16.2 0.0,0.0,0.0
+    text 3.4 0.0 10.0 regular 0.0 0.0,0.0,0.0 "x"
+    rule 11.8 13.332999999999998 15.3 0.4 0.0,0.0,0.0
+    rule 11.8 -13.733 15.3 0.4 0.0,0.0,0.0
+    rule 11.8 -13.733 0.4 27.466 0.0,0.0,0.0
+    rule 26.700000000000003 -13.733 0.4 27.466 0.0,0.0,0.0
+    rule 15.200000000000001 -0.225 8.5 0.45 0.0,0.0,0.0
+    text 17.4 4.429 8.2 regular 0.0 0.0,0.0,0.0 "a"
+    text 17.4 -8.529 8.2 regular 0.0 0.0,0.0,0.0 "b"
+    text 27.900000000000002 7.965139999999999 6.800000000000001 regular 0.0 0.0,0.0,0.0 "2"
+    rule 31.3 3.0 6.8 0.4 0.0,0.0,0.0
+    rule 31.3 -3.4 6.8 0.4 0.0,0.0,0.0
+    rule 31.3 -3.4 0.4 6.8 0.0,0.0,0.0
+    rule 37.7 -3.4 0.4 6.8 0.0,0.0,0.0
+formula \textcolor{red}{c}\boxed{x} \textcolor{blue}{\sqrt{y} \textcolor{green}{z}}
+  text "cboxed(x) sqrt(y) z"
+  tree (sequence (colored 1.0,0.0,0.0 (text "c")) (boxed (text "x")) (text " ") (colored 0.0,0.0,1.0 (sequence (radical (text "y")) (text " ") (colored 0.0,1.0,0.0 (text "z")))))
+  inline 34.05 10.6 5.6
+    text 0.0 0.0 10.0 regular 0.0 1.0,0.0,0.0 "𝑐"
+    rule 5.0 10.2 11.8 0.4 0.0,0.0,0.0
+    rule 5.0 -5.6 11.8 0.4 0.0,0.0,0.0
+    rule 5.0 -5.6 0.4 16.2 0.0,0.0,0.0
+    rule 16.4 -5.6 0.4 16.2 0.0,0.0,0.0
+    text 8.4 0.0 10.0 regular 0.0 0.0,0.0,0.0 "𝑥"
+    line 16.8 3.4379999999999997 19.0 -2.09 0.45 0.0,0.0,1.0
+    line 19.0 -2.09 22.3 7.64 0.45 0.0,0.0,1.0
+    rule 22.3 7.64 4.75 0.45 0.0,0.0,1.0
+    text 24.3 0.0 9.5 regular 0.0 0.0,0.0,1.0 "𝑦"
+    text 29.05 0.0 10.0 regular 0.0 0.0,1.0,0.0 "𝑧"
+  display 34.05 10.6 5.6
+    text 0.0 0.0 10.0 regular 0.0 1.0,0.0,0.0 "𝑐"
+    rule 5.0 10.2 11.8 0.4 0.0,0.0,0.0
+    rule 5.0 -5.6 11.8 0.4 0.0,0.0,0.0
+    rule 5.0 -5.6 0.4 16.2 0.0,0.0,0.0
+    rule 16.4 -5.6 0.4 16.2 0.0,0.0,0.0
+    text 8.4 0.0 10.0 regular 0.0 0.0,0.0,0.0 "𝑥"
+    line 16.8 3.4379999999999997 19.0 -2.09 0.45 0.0,0.0,1.0
+    line 19.0 -2.09 22.3 7.64 0.45 0.0,0.0,1.0
+    rule 22.3 7.64 4.75 0.45 0.0,0.0,1.0
+    text 24.3 0.0 9.5 regular 0.0 0.0,0.0,1.0 "𝑦"
+    text 29.05 0.0 10.0 regular 0.0 0.0,1.0,0.0 "𝑧"
+  ascii, accent ink 34.05 10.6 5.6
+    text 0.0 0.0 10.0 regular 0.0 1.0,0.0,0.0 "c"
+    rule 5.0 10.2 11.8 0.4 0.0,0.0,0.0
+    rule 5.0 -5.6 11.8 0.4 0.0,0.0,0.0
+    rule 5.0 -5.6 0.4 16.2 0.0,0.0,0.0
+    rule 16.4 -5.6 0.4 16.2 0.0,0.0,0.0
+    text 8.4 0.0 10.0 regular 0.0 0.0,0.0,0.0 "x"
+    line 16.8 3.4379999999999997 19.0 -2.09 0.45 0.0,0.0,1.0
+    line 19.0 -2.09 22.3 7.64 0.45 0.0,0.0,1.0
+    rule 22.3 7.64 4.75 0.45 0.0,0.0,1.0
+    text 24.3 0.0 9.5 regular 0.0 0.0,0.0,1.0 "y"
+    text 29.05 0.0 10.0 regular 0.0 0.0,1.0,0.0 "z"
+formula \textcolor{black}{a} \textcolor{white}{b} \textcolor{cyan}{c} \textcolor{magenta}{d} \textcolor{yellow}{e} \textcolor{gray}{f}
+  text "a b c d e f"
+  tree (sequence (colored 0.0,0.0,0.0 (text "a")) (text " ") (colored 1.0,1.0,1.0 (text "b")) (text " ") (colored 0.0,1.0,1.0 (text "c")) (text " ") (colored 1.0,0.0,1.0 (text "d")) (text " ") (colored 1.0,1.0,0.0 (text "e")) (text " ") (colored 0.5,0.5,0.5 (text "f")))
+  inline 30.0 7.199999999999999 2.2
+    text 0.0 0.0 10.0 regular 0.0 0.0,0.0,0.0 "𝑎"
+    text 5.0 0.0 10.0 regular 0.0 1.0,1.0,1.0 "𝑏"
+    text 10.0 0.0 10.0 regular 0.0 0.0,1.0,1.0 "𝑐"
+    text 15.0 0.0 10.0 regular 0.0 1.0,0.0,1.0 "𝑑"
+    text 20.0 0.0 10.0 regular 0.0 1.0,1.0,0.0 "𝑒"
+    text 25.0 0.0 10.0 regular 0.0 0.5,0.5,0.5 "𝑓"
+  display 30.0 7.199999999999999 2.2
+    text 0.0 0.0 10.0 regular 0.0 0.0,0.0,0.0 "𝑎"
+    text 5.0 0.0 10.0 regular 0.0 1.0,1.0,1.0 "𝑏"
+    text 10.0 0.0 10.0 regular 0.0 0.0,1.0,1.0 "𝑐"
+    text 15.0 0.0 10.0 regular 0.0 1.0,0.0,1.0 "𝑑"
+    text 20.0 0.0 10.0 regular 0.0 1.0,1.0,0.0 "𝑒"
+    text 25.0 0.0 10.0 regular 0.0 0.5,0.5,0.5 "𝑓"
+  ascii, accent ink 30.0 7.199999999999999 2.2
+    text 0.0 0.0 10.0 regular 0.0 0.0,0.0,0.0 "a"
+    text 5.0 0.0 10.0 regular 0.0 1.0,1.0,1.0 "b"
+    text 10.0 0.0 10.0 regular 0.0 0.0,1.0,1.0 "c"
+    text 15.0 0.0 10.0 regular 0.0 1.0,0.0,1.0 "d"
+    text 20.0 0.0 10.0 regular 0.0 1.0,1.0,0.0 "e"
+    text 25.0 0.0 10.0 regular 0.0 0.5,0.5,0.5 "f"
+formula \textcolor{darkgray}{g} \textcolor{lightgray}{h} \textcolor{brown}{i} \textcolor{lime}{j} \textcolor{olive}{k}
+  text "g h i j k"
+  tree (sequence (colored 0.25,0.25,0.25 (text "g")) (text " ") (colored 0.75,0.75,0.75 (text "h")) (text " ") (colored 0.75,0.5,0.25 (text "i")) (text " ") (colored 0.75,1.0,0.0 (text "j")) (text " ") (colored 0.5,0.5,0.0 (text "k")))
+  inline 25.0 7.199999999999999 2.2
+    text 0.0 0.0 10.0 regular 0.0 0.25,0.25,0.25 "𝑔"
+    text 5.0 0.0 10.0 regular 0.0 0.75,0.75,0.75 "ℎ"
+    text 10.0 0.0 10.0 regular 0.0 0.75,0.5,0.25 "𝑖"
+    text 15.0 0.0 10.0 regular 0.0 0.75,1.0,0.0 "𝑗"
+    text 20.0 0.0 10.0 regular 0.0 0.5,0.5,0.0 "𝑘"
+  display 25.0 7.199999999999999 2.2
+    text 0.0 0.0 10.0 regular 0.0 0.25,0.25,0.25 "𝑔"
+    text 5.0 0.0 10.0 regular 0.0 0.75,0.75,0.75 "ℎ"
+    text 10.0 0.0 10.0 regular 0.0 0.75,0.5,0.25 "𝑖"
+    text 15.0 0.0 10.0 regular 0.0 0.75,1.0,0.0 "𝑗"
+    text 20.0 0.0 10.0 regular 0.0 0.5,0.5,0.0 "𝑘"
+  ascii, accent ink 25.0 7.199999999999999 2.2
+    text 0.0 0.0 10.0 regular 0.0 0.25,0.25,0.25 "g"
+    text 5.0 0.0 10.0 regular 0.0 0.75,0.75,0.75 "h"
+    text 10.0 0.0 10.0 regular 0.0 0.75,0.5,0.25 "i"
+    text 15.0 0.0 10.0 regular 0.0 0.75,1.0,0.0 "j"
+    text 20.0 0.0 10.0 regular 0.0 0.5,0.5,0.0 "k"
+formula \textcolor{orange}{l} \textcolor{pink}{m} \textcolor{purple}{n} \textcolor{teal}{o} \textcolor{violet}{p}
+  text "l m n o p"
+  tree (sequence (colored 1.0,0.5,0.0 (text "l")) (text " ") (colored 1.0,0.75,0.75 (text "m")) (text " ") (colored 0.75,0.0,0.25 (text "n")) (text " ") (colored 0.0,0.5,0.5 (text "o")) (text " ") (colored 0.5,0.0,0.5 (text "p")))
+  inline 25.0 7.199999999999999 2.2
+    text 0.0 0.0 10.0 regular 0.0 1.0,0.5,0.0 "𝑙"
+    text 5.0 0.0 10.0 regular 0.0 1.0,0.75,0.75 "𝑚"
+    text 10.0 0.0 10.0 regular 0.0 0.75,0.0,0.25 "𝑛"
+    text 15.0 0.0 10.0 regular 0.0 0.0,0.5,0.5 "𝑜"
+    text 20.0 0.0 10.0 regular 0.0 0.5,0.0,0.5 "𝑝"
+  display 25.0 7.199999999999999 2.2
+    text 0.0 0.0 10.0 regular 0.0 1.0,0.5,0.0 "𝑙"
+    text 5.0 0.0 10.0 regular 0.0 1.0,0.75,0.75 "𝑚"
+    text 10.0 0.0 10.0 regular 0.0 0.75,0.0,0.25 "𝑛"
+    text 15.0 0.0 10.0 regular 0.0 0.0,0.5,0.5 "𝑜"
+    text 20.0 0.0 10.0 regular 0.0 0.5,0.0,0.5 "𝑝"
+  ascii, accent ink 25.0 7.199999999999999 2.2
+    text 0.0 0.0 10.0 regular 0.0 1.0,0.5,0.0 "l"
+    text 5.0 0.0 10.0 regular 0.0 1.0,0.75,0.75 "m"
+    text 10.0 0.0 10.0 regular 0.0 0.75,0.0,0.25 "n"
+    text 15.0 0.0 10.0 regular 0.0 0.0,0.5,0.5 "o"
+    text 20.0 0.0 10.0 regular 0.0 0.5,0.0,0.5 "p"
+formula \textcolor{rouge}{x}
+  error unknownColor("rouge")
+formula \boxed x
+  error missingRequiredGroup("boxed")
 formula \unknown
   error unsupportedControlWord("unknown")
 formula \begin{unknownenv} a \end{unknownenv}

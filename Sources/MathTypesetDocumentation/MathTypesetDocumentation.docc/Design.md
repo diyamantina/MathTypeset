@@ -15,7 +15,7 @@ superscripts, accents, matrices, big operators, spacing commands, scaling and
 fixed delimiters, `\text`, and an extended symbol set. It produces:
 
 - a `MathNode` tree (`sequence`, `text`, `symbol`, `fraction`, `radical`,
-  `scripts`, `accent`, `matrix`, `scaledDelimiter`, `space`), every case
+  `scripts`, `accent`, `matrix`, `scaledDelimiter`, `space`, `boxed`, `colored`), every case
   `Equatable` and `Sendable`;
 - a linearized ASCII reading of the formula, suitable for accessibility
   companions such as PDF ActualText or hidden MathML.

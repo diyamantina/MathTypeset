@@ -48,6 +48,8 @@ enum MathTortureSerialization {
             "(matrix \(quoted(open)) \(quoted(close)) \(left)\(rows.map { " [" + $0.map(tree).joined(separator: " ") + "]" }.joined()))"
         case let .scaledDelimiter(symbol, scale): "(delimiter \(quoted(symbol)) \(scale))"
         case let .space(em): "(space \(em))"
+        case let .boxed(body): "(boxed \(tree(body)))"
+        case let .colored(ink, body): "(colored \(color(ink)) \(tree(body)))"
         }
     }
 

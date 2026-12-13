@@ -23,6 +23,7 @@ struct MathGrammarTests {
         typealias Scanner = MathParser.Scanner
         #expect(try Self.listed("symbols") == Set(Scanner.symbols.keys))
         #expect(try Self.listed("accents") == Set(Scanner.accents.keys))
+        #expect(try Self.listed("colors") == Set(Scanner.colors.keys))
         #expect(try Self.listed("scales") == Set(Scanner.delimiterScales.keys))
         #expect(try Self.listed("environments") == Set(Scanner.matrixEnvironments.keys))
         #expect(try Self.listed("delimiters") == Set(Scanner.characterDelimiters.keys.map(String.init)))
@@ -33,6 +34,7 @@ struct MathGrammarTests {
     func names() throws {
         var formulas = try Self.listed("symbols").map { "\\\($0)" }
         formulas += try Self.listed("accents").map { "\\\($0){x}" }
+        formulas += try Self.listed("colors").map { "\\textcolor{\($0)}{x}" }
         formulas += try Self.listed("scales").map { "\\\($0)( x" }
         formulas += try Self.listed("environments").map { "\\begin{\($0)} a & b \\\\ c & d \\end{\($0)}" }
         formulas += try Self.listed("delimiters").map { "\\left\($0) x \\right\($0)" }
@@ -49,7 +51,7 @@ struct MathGrammarTests {
         arguments: [
             "x", "x y", "x^2", "x_i", "x_i^2", "x^2_i", "x^{a b}", "{a b}", "\\frac{a}{b}", "\\sqrt{x}",
             "\\operatorname{rank} A", "\\text{if } x", "a \\quad b \\qquad c", "\\{ \\} \\_ \\^ \\\\ \\$",
-            "a\\,b\\:c\\;d\\!e\\ f", "\\begin{matrix} a \\end{matrix}",
+            "a\\,b\\:c\\;d\\!e\\ f", "\\begin{matrix} a \\end{matrix}", "\\boxed{x}", "\\textcolor{red}{x}",
         ],
     )
     func productions(formula: String) {
@@ -74,6 +76,9 @@ struct MathGrammarTests {
             ("\\right)", .unsupportedControlWord("right")),
             ("\\end{matrix}", .unsupportedControlWord("end")),
             ("\\newcommand", .unsupportedControlWord("newcommand")),
+            ("\\boxed x", .missingRequiredGroup("boxed")),
+            ("\\textcolor{red} x", .missingRequiredGroup("textcolor")),
+            ("\\textcolor{rouge}{x}", .unknownColor("rouge")),
         ],
     )
     func refused(
@@ -89,7 +94,7 @@ struct MathGrammarTests {
         "a common command outside the subset is refused by name",
         arguments: [
             "binom", "dfrac", "tfrac", "mathbf", "mathbb", "mathrm", "mathcal", "overset", "underset", "underline",
-            "overbrace", "lfloor", "rfloor", "lceil", "rceil", "vdots", "ddots", "boxed", "color", "setminus", "cong",
+            "overbrace", "lfloor", "rfloor", "lceil", "rceil", "vdots", "ddots", "color", "setminus", "cong",
             "perp", "neg", "implies", "iff", "sinh", "cosh", "det", "arg", "dim", "limits", "displaystyle",
         ],
     )

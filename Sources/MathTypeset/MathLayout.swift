@@ -133,7 +133,41 @@ public struct MathLayout {
             )
         case let .scaledDelimiter(symbol, scale):
             try layoutText(symbol, size: size * scale)
+        case let .boxed(body):
+            try layoutBoxed(body, size: size)
+        case let .colored(color, body):
+            try colored(color).layout(body, size: size, displayStyle: displayStyle)
         }
+    }
+
+    /// A copy of this layout that draws in `color`.
+    private func colored(_ color: MathColor) -> MathLayout {
+        var copy = self
+        copy.color = color
+        return copy
+    }
+
+    /// The frame of `\boxed`: LaTeX's `\fbox` around the content in the display style, with a rule of 0.4 pt and a
+    /// separation of 3 pt at a size of 10 pt. The frame stands on the baseline of the content.
+    private func layoutBoxed(
+        _ body: MathNode,
+        size: Double,
+    ) throws -> MathBox {
+        let content = try layout(body, size: size, displayStyle: true)
+        let thickness = size * 0.04
+        let inset = size * 0.3 + thickness
+        let width = content.width + inset * 2
+        let height = content.height + inset
+        let depth = content.depth + inset
+
+        var elements: [MathLayoutElement] = [
+            .rule(x: 0, y: height - thickness, width: width, height: thickness, color: color),
+            .rule(x: 0, y: -depth, width: width, height: thickness, color: color),
+            .rule(x: 0, y: -depth, width: thickness, height: height + depth, color: color),
+            .rule(x: width - thickness, y: -depth, width: thickness, height: height + depth, color: color),
+        ]
+        elements += content.elements.map { $0.offsetBy(x: inset, y: 0) }
+        return MathBox(width: width, height: height, depth: depth, elements: elements)
     }
 
     private func layoutMatrix(

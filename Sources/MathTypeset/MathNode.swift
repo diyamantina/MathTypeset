@@ -17,4 +17,8 @@ public indirect enum MathNode: Equatable, Sendable {
     /// spaces. Draws nothing; it only advances (or, when negative, retreats)
     /// the cursor.
     case space(em: Double)
+    /// `\boxed`: the content in the display style inside a frame.
+    case boxed(MathNode)
+    /// `\textcolor`: the content drawn in a named colour.
+    case colored(color: MathColor, body: MathNode)
 }

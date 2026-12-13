@@ -19,6 +19,8 @@ command     = symbol
             | "\sqrt" group
             | "\operatorname" group
             | "\text" "{" text "}"
+            | "\boxed" group
+            | "\textcolor" "{" colour "}" group
             | "\quad" | "\qquad"
             | scale delimiter
             | "\left" delimiter sequence "\right" delimiter
@@ -44,6 +46,12 @@ in notin ni mid parallel leftarrow gets leftrightarrow Rightarrow Leftarrow Left
 bullet oplus ominus otimes cup cap wedge vee emptyset forall exists nabla partial angle ldots cdots dots prime hbar
 ell aleph sin cos tan cot sec csc log ln exp deg gcd
 sum prod int oint coprod bigcup bigcap lim max min sup inf
+```
+
+Colours of `\textcolor`, the base names of the LaTeX package `xcolor`; any other name is refused:
+
+```text colors
+black white red green blue cyan magenta yellow gray darkgray lightgray brown lime olive orange pink purple teal violet
 ```
 
 Accents:
@@ -86,4 +94,4 @@ spaces of 3, 4, 5, -3 and 6 eighteenths of an em.
 - `\sqrt` takes no index: `\sqrt[3]{x}` is refused.
 - `\right` without `\left`, `\end` without `\begin` and `\newcommand` are refused by name.
 - Every other command is refused by name. Some common ones: `\binom`, `\dfrac`, `\mathbf`, `\mathbb`, `\mathrm`,
-  `\overset`, `\underline`, `\lfloor`, `\lceil`, `\vdots`, `\boxed`, `\color`.
+  `\overset`, `\underline`, `\lfloor`, `\lceil`, `\vdots`, `\color`.

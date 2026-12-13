@@ -42,6 +42,11 @@ public struct MathLinearizer {
             return symbol
         case .space:
             return " "
+        case let .boxed(body):
+            return "boxed(\(linearize(body)))"
+        // The colour is not part of the text.
+        case let .colored(_, body):
+            return rawLinearization(for: body)
         }
     }
 
@@ -62,6 +67,8 @@ public struct MathLinearizer {
             children.reduce(0) { $0 + atomCount(of: $1) }
         case .space:
             0
+        case let .colored(_, body):
+            atomCount(of: body)
         default:
             1
         }

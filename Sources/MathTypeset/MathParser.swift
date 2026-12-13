@@ -23,6 +23,8 @@ public struct MathParser {
         case unsupportedControlWord(String)
         /// The formula nests deeper than ``MathParser/maximumNesting``.
         case nestingTooDeep
+        /// `\textcolor` names a colour that is not in the table.
+        case unknownColor(String)
     }
 
     /// The deepest nesting of atoms the parser reads: braces, scripts, fractions, radicals, accents, delimiters and
@@ -201,6 +203,14 @@ public struct MathParser {
                     return .space(em: 6.0 / 18.0)
                 }
                 return Self.bracedAtom(.upright(text))
+            case "boxed":
+                return try .boxed(parseRequiredGroup(for: command))
+            case "textcolor":
+                let name = try parseRawTextGroup(for: command)
+                guard let color = Self.colors[name] else {
+                    throw ParseError.unknownColor(name)
+                }
+                return try .colored(color: color, body: parseRequiredGroup(for: command))
             case "right", "end", "newcommand":
                 throw ParseError.unsupportedControlWord(command)
             default:
@@ -538,6 +548,29 @@ public struct MathParser {
             "vmatrix": ("|", "|", false),
             "Vmatrix": ("||", "||", false),
             "cases": ("{", "", true),
+        ]
+
+        /// The base colour names of the LaTeX package `xcolor`, with its values (its `green` is the pure one).
+        static let colors: [String: MathColor] = [
+            "black": .black,
+            "white": MathColor(red: 1, green: 1, blue: 1),
+            "red": MathColor(red: 1, green: 0, blue: 0),
+            "green": MathColor(red: 0, green: 1, blue: 0),
+            "blue": MathColor(red: 0, green: 0, blue: 1),
+            "cyan": MathColor(red: 0, green: 1, blue: 1),
+            "magenta": MathColor(red: 1, green: 0, blue: 1),
+            "yellow": MathColor(red: 1, green: 1, blue: 0),
+            "gray": MathColor(red: 0.5, green: 0.5, blue: 0.5),
+            "darkgray": MathColor(red: 0.25, green: 0.25, blue: 0.25),
+            "lightgray": MathColor(red: 0.75, green: 0.75, blue: 0.75),
+            "brown": MathColor(red: 0.75, green: 0.5, blue: 0.25),
+            "lime": MathColor(red: 0.75, green: 1, blue: 0),
+            "olive": MathColor(red: 0.5, green: 0.5, blue: 0),
+            "orange": MathColor(red: 1, green: 0.5, blue: 0),
+            "pink": MathColor(red: 1, green: 0.75, blue: 0.75),
+            "purple": MathColor(red: 0.75, green: 0, blue: 0.25),
+            "teal": MathColor(red: 0, green: 0.5, blue: 0.5),
+            "violet": MathColor(red: 0.5, green: 0, blue: 0.5),
         ]
 
         static let accents: [String: (symbol: String, linearized: String, isOverline: Bool)] = [
