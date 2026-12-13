@@ -51,7 +51,7 @@ public struct MathLayoutMetrics: Equatable, Sendable {
     }
 
     func fractionRuleThickness(size: Double) -> Double {
-        scaledConstant(.fractionRuleThickness, size: size) ?? defaultRuleThickness(size: size)
+        ruleThickness(.fractionRuleThickness, size: size)
     }
 
     func radicalSignSize(size: Double) -> Double {
@@ -74,7 +74,7 @@ public struct MathLayoutMetrics: Equatable, Sendable {
     }
 
     func radicalRuleThickness(size: Double) -> Double {
-        scaledConstant(.radicalRuleThickness, size: size) ?? defaultRuleThickness(size: size)
+        ruleThickness(.radicalRuleThickness, size: size)
     }
 
     func radicalExtraAscender(size: Double) -> Double {
@@ -122,11 +122,13 @@ public struct MathLayoutMetrics: Equatable, Sendable {
         scaledConstant(.axisHeight, size: size) ?? 0
     }
 
+    /// The font's value, zero included. The specification assumes these constants are positive and gives zero no
+    /// meaning of "not set", so only a negative value is read as absent.
     private func scaledConstant(_ name: TrueTypeMathTable.Constants.ValueName, size: Double) -> Double? {
         guard let constants,
               let unitsPerEm,
               let value = constants.value(name)?.value,
-              value > 0
+              value >= 0
         else {
             return nil
         }
@@ -134,7 +136,12 @@ public struct MathLayoutMetrics: Equatable, Sendable {
         return Double(value) * size / unitsPerEm
     }
 
-    private func defaultRuleThickness(size: Double) -> Double {
-        max(0.45, size * 0.045)
+    /// A rule of no thickness would leave a fraction without its bar, which reads as another formula, so zero is
+    /// replaced here too.
+    private func ruleThickness(_ name: TrueTypeMathTable.Constants.ValueName, size: Double) -> Double {
+        if let thickness = scaledConstant(name, size: size), thickness > 0 {
+            return thickness
+        }
+        return max(0.45, size * 0.045)
     }
 }

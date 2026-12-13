@@ -153,7 +153,7 @@ The 51 value records of MathConstants, their place, their byte offset from the s
 - **Authority:** closed forms in `Tests/MathTypesetTests/MathMetricsOracleTests.swift`: all 24 parameters at size 1000, without a font and with the constants of the table fixture at 1000 units per em. The fixed fractions are the code's own choices written out: no book or font is their source (UNVERIFIED as typography).
 - **Equivalence:** a tolerance of 1e-9: each parameter is at most two floating point operations on integers below 2000 and a size of 1000.
 - **Failure report:** none: the metrics silently use the fraction.
-- **Classification:** from the font, or from a fraction. A constant of zero or less is read as absent, which differs from the font when the font says zero (see `issues/`).
+- **Classification:** from the font, or from a fraction. A constant of zero is taken as the font gives it, except a rule thickness, where zero would remove the bar; a negative constant is read as absent.
 - **Negative controls:** MEASURED (planted once by hand and reverted, 2026-12-13): the fraction padding changed from 0.22 to 0.23 turned both metric tables red.
 - **Parity:** not applicable.
 - **Status:** the mapping is pinned; whether each parameter uses the right constant of the specification is issue 7.

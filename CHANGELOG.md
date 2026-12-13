@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A MATH constant of zero in a font is now used as zero, where a fraction of the size stood before. A rule thickness
+  of zero still draws the fallback bar.
+
 ### Added
 
 - `docs/grammar.md`, the TeX subset the parser reads, held to the parser by a test. A formula whose `\begin` and `\end`

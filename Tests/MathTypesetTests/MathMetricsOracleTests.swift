@@ -70,11 +70,19 @@ struct MathMetricsOracleTests {
         #expect(MathLayoutMetrics.openType(constants: Self.constants(), unitsPerEm: 0) == .default)
     }
 
-    @Test("a constant of zero or less is read as absent (recorded in issues/, not a claim that it is right)")
+    @Test("a constant of zero is the font's value; a negative one is read as absent")
     func zeroConstant() {
-        let constants = Self.constants(overriding: [.spaceAfterScript: 0, .axisHeight: -5])
+        let constants = Self.constants(overriding: [.spaceAfterScript: 0, .fractionNumeratorGapMin: -5])
         let metrics = MathLayoutMetrics.openType(constants: constants, unitsPerEm: 1000)
-        #expect(metrics.spaceAfterScript(size: 1000) == 80)
-        #expect(metrics.axisHeight(size: 1000) == 0)
+        #expect(metrics.spaceAfterScript(size: 1000) == 0)
+        #expect(metrics.fractionNumeratorGap(size: 1000, displayStyle: false) == 240)
+    }
+
+    @Test("a rule thickness of zero keeps the bar")
+    func zeroRuleThickness() {
+        let constants = Self.constants(overriding: [.fractionRuleThickness: 0, .radicalRuleThickness: 0])
+        let metrics = MathLayoutMetrics.openType(constants: constants, unitsPerEm: 1000)
+        #expect(metrics.fractionRuleThickness(size: 1000) == 45)
+        #expect(metrics.radicalRuleThickness(size: 1000) == 45)
     }
 }
