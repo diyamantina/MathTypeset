@@ -19,7 +19,7 @@ The checklist of everything that must be closed or decided before MathTypeset 1.
 
 Read from the files at `a764948`; nothing was built or run. A box is ticked only when the whole acceptance of its issue is met.
 
-17 items: done 3, partly done 7, not started 7 (on 2026-12-13 only the lines of #2, #8, #9 and #10 were read again).
+17 items: done 3, partly done 8, not started 6 (on 2026-12-13 only the lines of #2, #4, #8, #9, #10 and #17 were read again).
 
 ### Gate
 
@@ -70,7 +70,7 @@ State on 2026-12-05: slice 1 is built and in 0.8.0, and part of slice 0 exists (
 - [ ] #12 Literate: each correctness-critical algorithm has its reason, its invariant and a worked example in the DocC catalog (not started)
 - [ ] #13 The not-verified list shrinks to named limits (not started)
 - [ ] #14 Gaps that the TileDown 1.0 work finds in MathTypeset (partly done: the four recorded gaps are fixed, the list stays open until the tag)
-- [ ] #17 Errata log: every defect found after the 1.0 candidate is recorded (not started)
+- [ ] #17 Errata log: every defect found after the 1.0 candidate is recorded (partly done: the log and its check; no candidate yet)
 
 ## Why
 
