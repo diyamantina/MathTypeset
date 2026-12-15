@@ -20,6 +20,8 @@ jobs:
         run: bash scripts/check-style.sh
       - name: Namespacing gate
         run: bash scripts/check-namespacing.sh
+      - name: Package namespace gate
+        run: TMPDIR="${TMPDIR:-/tmp}" sh scripts/check-package-namespace.sh --self-test
       - name: Install tools
         run: brew install swiftformat swiftlint
       - name: SwiftFormat lint

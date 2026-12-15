@@ -5,7 +5,7 @@ import Testing
 struct MathParserTests {
     @Test("Parses fixed left right delimiters")
     func parsesFixedLeftRightDelimiters() throws {
-        let parser = MathParser()
+        let parser = MathTypeset.Syntax.Parser()
 
         #expect(try parser.parse(#"\left (\frac{x}{y}\right )"#).linearizedText == "(frac(x, y))")
         #expect(try parser.parse(#"\left\langle{x}\right\rangle"#).linearizedText == "<x>")
@@ -17,24 +17,24 @@ struct MathParserTests {
 
     @Test("Parses nested fixed left right delimiters")
     func parsesNestedFixedLeftRightDelimiters() throws {
-        let parsed = try MathParser().parse(#"\left(\left[x\right]\right)"#)
+        let parsed = try MathTypeset.Syntax.Parser().parse(#"\left(\left[x\right]\right)"#)
 
         #expect(parsed.linearizedText == "([x])")
     }
 
     @Test("Rejects malformed left right delimiters")
     func rejectsMalformedLeftRightDelimiters() throws {
-        #expect(throws: MathParser.ParseError.missingRightDelimiter) {
-            try MathParser().parse(#"\left(x"#)
+        #expect(throws: MathTypeset.Syntax.Parser.Failure.missingRightDelimiter) {
+            try MathTypeset.Syntax.Parser().parse(#"\left(x"#)
         }
-        #expect(throws: MathParser.ParseError.missingDelimiter("right")) {
-            try MathParser().parse(#"\left(x\right"#)
+        #expect(throws: MathTypeset.Syntax.Parser.Failure.missingDelimiter("right")) {
+            try MathTypeset.Syntax.Parser().parse(#"\left(x\right"#)
         }
     }
 
     @Test("Parses bigl/bigr and the rest of the sized-delimiter family")
     func parsesBigLeftRightSizedDelimiters() throws {
-        let parser = MathParser()
+        let parser = MathTypeset.Syntax.Parser()
         #expect(try parser.parse(#"\bigl| x \bigr|"#).linearizedText == "| x |")
         #expect(try parser.parse(#"\Bigl( y \Bigr)"#).linearizedText == "( y )")
         #expect(try parser.parse(#"\biggl\{ z \biggr\}"#).linearizedText == "{ z }")
@@ -43,7 +43,7 @@ struct MathParserTests {
 
     @Test("Parses text as literal upright text")
     func parsesTextCommand() throws {
-        let parser = MathParser()
+        let parser = MathTypeset.Syntax.Parser()
         #expect(try parser.parse(#"\text{engine}"#).linearizedText == "engine")
         #expect(try parser.parse(#"v_{\text{SwiftUI}}"#).linearizedText == "v_{SwiftUI}")
         #expect(try parser.parse(#"\text{max error}"#).linearizedText == "max error")
@@ -51,7 +51,7 @@ struct MathParserTests {
 
     @Test("Parses le/ge as aliases of leq/geq")
     func parsesLeGeAliases() throws {
-        let parser = MathParser()
+        let parser = MathTypeset.Syntax.Parser()
         #expect(try parser.parse(#"a \le b"#).linearizedText == "a <= b")
         #expect(try parser.parse(#"x \ge y"#).linearizedText == "x >= y")
     }
@@ -59,7 +59,7 @@ struct MathParserTests {
     @Test("Parses the full oracle assertion formula that previously failed to typeset")
     func parsesOracleAssertionFormula() throws {
         let tex = #"\max_{t}\; \bigl|\, v_{\text{engine}}(t) - v_{\text{SwiftUI}}(t) \,\bigr| \;\le\; 10^{-6}"#
-        let parsed = try MathParser().parse(tex)
+        let parsed = try MathTypeset.Syntax.Parser().parse(tex)
         #expect(parsed.linearizedText.contains("max"))
         #expect(parsed.linearizedText.contains("engine"))
         #expect(parsed.linearizedText.contains("SwiftUI"))
@@ -69,7 +69,7 @@ struct MathParserTests {
 
     @Test("Parses and linearizes the expanded symbol set")
     func parsesExpandedSymbolSet() throws {
-        let parser = MathParser()
+        let parser = MathTypeset.Syntax.Parser()
 
         #expect(try parser.parse(#"\forall x \in S"#).linearizedText == "forall x in S")
         #expect(try parser.parse(#"a \approx b"#).linearizedText == "a ~= b")
@@ -81,12 +81,12 @@ struct MathParserTests {
 
     @Test("Treats limit-style operators as big operators with scripts")
     func treatsLimitOperatorsAsBigOperators() throws {
-        #expect(try MathParser().parse(#"\lim_{x \to 0} f"#).linearizedText == "lim_{x -> 0} f")
+        #expect(try MathTypeset.Syntax.Parser().parse(#"\lim_{x \to 0} f"#).linearizedText == "lim_{x -> 0} f")
     }
 
     @Test("Parses and linearizes math accents")
     func parsesMathAccents() throws {
-        let parser = MathParser()
+        let parser = MathTypeset.Syntax.Parser()
 
         #expect(try parser.parse(#"\hat{x}"#).linearizedText == "hat(x)")
         #expect(try parser.parse(#"\overline{AB}"#).linearizedText == "overline(AB)")
@@ -96,7 +96,7 @@ struct MathParserTests {
 
     @Test("Parses operatorname as an upright multi-character operator")
     func parsesOperatorname() throws {
-        let parser = MathParser()
+        let parser = MathTypeset.Syntax.Parser()
 
         #expect(try parser.parse(#"\operatorname{argmax}_x f"#).linearizedText == "argmax_{x} f")
         #expect(try parser.parse(#"\operatorname{Var}(X)"#).linearizedText == "Var(X)")
@@ -104,7 +104,7 @@ struct MathParserTests {
 
     @Test("Parses matrix and cases environments")
     func parsesMatrixEnvironments() throws {
-        let parser = MathParser()
+        let parser = MathTypeset.Syntax.Parser()
 
         #expect(try parser.parse(#"\begin{pmatrix} a & b \\ c & d \end{pmatrix}"#).linearizedText == "(a, b; c, d)")
         #expect(try parser.parse(#"\begin{matrix} 1 & 0 \\ 0 & 1 \end{matrix}"#).linearizedText == "matrix(1, 0; 0, 1)")
@@ -116,7 +116,7 @@ struct MathParserTests {
 
     @Test("Parses scaling delimiters")
     func parsesScalingDelimiters() throws {
-        let parser = MathParser()
+        let parser = MathTypeset.Syntax.Parser()
 
         #expect(try parser.parse(#"\big( x \big)"#).linearizedText == "( x )")
         #expect(try parser.parse(#"\Big[ y \Big]"#).linearizedText == "[ y ]")

@@ -1,6 +1,6 @@
 # The grammar of the TeX subset
 
-What `MathParser` reads. A formula outside this grammar is refused with a `MathParser.ParseError`; the few places where
+What `MathTypeset.Syntax.Parser` reads. A formula outside this grammar is refused with a `MathTypeset.Syntax.Parser.Failure`; the few places where
 something is accepted and not drawn as TeX would draw it are listed under "Limits".
 
 `MathGrammarTests` holds the name lists below equal to the parser's tables, in both directions.

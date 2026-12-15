@@ -11,17 +11,17 @@ import Testing
 struct MathGlyphStyleTests {
     private func drawn(
         _ source: String,
-        symbolStyle: MathLayout.SymbolStyle = .unicode,
+        symbolStyle: MathTypeset.Layout.Engine.SymbolStyle = .unicode,
         covers: ((String) -> Bool)? = nil,
     ) throws -> [String] {
-        let layout = MathLayout(
+        let layout = MathTypeset.Layout.Engine(
             font: .regular,
             color: .black,
             measureText: { Double($0.text.unicodeScalars.count) * $0.size * 0.5 },
             symbolStyle: symbolStyle,
             symbolCoverage: covers,
         )
-        let box = try layout.layout(MathParser().parse(source).root, size: 10, displayStyle: true)
+        let box = try layout.layout(MathTypeset.Syntax.Parser().parse(source).root, size: 10, displayStyle: true)
         return box.elements.compactMap { element in
             if case let .text(run, _, _) = element {
                 return run.text
@@ -87,7 +87,7 @@ struct MathGlyphStyleTests {
     @Test("the reading text of every drawn italic letter is the typed letter, and nothing else changes")
     func readingText() throws {
         for letter in Self.letters {
-            #expect(try MathLayout.readingText(ofDrawn: #require(drawn(letter).first)) == letter)
+            #expect(try MathTypeset.Layout.Engine.readingText(ofDrawn: #require(drawn(letter).first)) == letter)
         }
         for command in ["alpha", "omega", "partial", "epsilon", "varepsilon", "vartheta", "phi", "varphi", "varpi", "varrho", "varkappa"] {
             guard let italic = try? drawn("\\" + command).first, let upright = try? drawn(
@@ -97,9 +97,9 @@ struct MathGlyphStyleTests {
             ).first else {
                 continue
             }
-            #expect(MathLayout.readingText(ofDrawn: italic) == upright)
+            #expect(MathTypeset.Layout.Engine.readingText(ofDrawn: italic) == upright)
         }
-        #expect(MathLayout.readingText(ofDrawn: "\u{2212}12 sin \u{1D400}") == "\u{2212}12 sin \u{1D400}")
+        #expect(MathTypeset.Layout.Engine.readingText(ofDrawn: "\u{2212}12 sin \u{1D400}") == "\u{2212}12 sin \u{1D400}")
     }
 
     @Test("the vector accent is an arrow, smaller than the letter, and a greater-than sign only where no arrow can be drawn")
@@ -108,14 +108,17 @@ struct MathGlyphStyleTests {
         #expect(arrow.map(names) == [["MATHEMATICAL ITALIC SMALL V"], ["RIGHTWARDS ARROW"]])
         #expect(try drawn(#"\vec{v}"#, symbolStyle: .asciiFallback) == ["v", ">"])
         #expect(try drawn(#"\vec{v}"#, symbolStyle: .unicodeWhereCovered, covers: { _ in false }) == ["v", ">"])
-        #expect(try MathParser().parse(#"\vec{v}"#).linearizedText == MathParser().parse(#"\hat{v}"#).linearizedText.replacingOccurrences(of: "hat", with: "vec"))
+        #expect(try MathTypeset.Syntax.Parser().parse(#"\vec{v}"#).linearizedText == MathTypeset.Syntax.Parser().parse(#"\hat{v}"#).linearizedText.replacingOccurrences(
+            of: "hat",
+            with: "vec",
+        ))
         #expect(try accentSize(#"\vec{v}"#) == 6)
         #expect(try accentSize(#"\hat{v}"#) == 9)
     }
 
     private func accentSize(_ source: String) throws -> Double {
-        let layout = MathLayout(font: .regular, color: .black, measureText: { Double($0.text.unicodeScalars.count) * $0.size * 0.5 })
-        let sizes = try layout.layout(MathParser().parse(source).root, size: 10, displayStyle: true).elements.compactMap { element in
+        let layout = MathTypeset.Layout.Engine(font: .regular, color: .black, measureText: { Double($0.text.unicodeScalars.count) * $0.size * 0.5 })
+        let sizes = try layout.layout(MathTypeset.Syntax.Parser().parse(source).root, size: 10, displayStyle: true).elements.compactMap { element in
             if case let .text(run, _, _) = element {
                 return run.size
             }
@@ -126,7 +129,7 @@ struct MathGlyphStyleTests {
 
     @Test("the spoken and extracted text keeps the typed characters")
     func linearized() throws {
-        #expect(try MathParser().parse("x - y").linearizedText == MathParser().parse("x - y").linearizedText.filter(\.isASCII))
-        #expect(try MathParser().parse(#"\text{e-mail}"#).linearizedText == "e-mail")
+        #expect(try MathTypeset.Syntax.Parser().parse("x - y").linearizedText == MathTypeset.Syntax.Parser().parse("x - y").linearizedText.filter(\.isASCII))
+        #expect(try MathTypeset.Syntax.Parser().parse(#"\text{e-mail}"#).linearizedText == "e-mail")
     }
 }

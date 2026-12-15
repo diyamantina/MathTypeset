@@ -5,14 +5,14 @@ import Testing
 @Suite("Math boxed and textcolor")
 struct MathBoxedColorTests {
     static let size = 10.0
-    static let red = MathColor(red: 1, green: 0, blue: 0)
+    static let red = MathTypeset.Style.Color(red: 1, green: 0, blue: 0)
 
-    static func box(_ source: String, displayStyle: Bool = false) throws -> MathBox {
-        let layout = MathLayout(font: .regular, color: .black) { Double($0.text.count) * $0.size * 0.5 }
-        return try layout.layout(MathParser().parse(source).root, size: size, displayStyle: displayStyle)
+    static func box(_ source: String, displayStyle: Bool = false) throws -> MathTypeset.Layout.Box {
+        let layout = MathTypeset.Layout.Engine(font: .regular, color: .black) { Double($0.text.count) * $0.size * 0.5 }
+        return try layout.layout(MathTypeset.Syntax.Parser().parse(source).root, size: size, displayStyle: displayStyle)
     }
 
-    static func inks(_ box: MathBox) -> [MathColor] {
+    static func inks(_ box: MathTypeset.Layout.Box) -> [MathTypeset.Style.Color] {
         box.elements.map { element in
             switch element {
             case let .text(run, _, _): run.color
@@ -50,7 +50,7 @@ struct MathBoxedColorTests {
         #expect(try Self.inks(Self.box("\\textcolor{red}{\\boxed{x}}")) == Array(repeating: Self.red, count: 5))
         #expect(try Self.inks(Self.box("\\textcolor{red}{\\sqrt{x}} y")) == Array(repeating: Self.red, count: 4) + [.black])
         #expect(try Self.inks(Self.box("\\textcolor{red}{a \\textcolor{blue}{b} c}"))
-            == [Self.red, MathColor(red: 0, green: 0, blue: 1), Self.red])
+            == [Self.red, MathTypeset.Style.Color(red: 0, green: 0, blue: 1), Self.red])
     }
 
     @Test("colour moves nothing")
@@ -72,6 +72,6 @@ struct MathBoxedColorTests {
         ],
     )
     func spoken(source: String, text: String) throws {
-        #expect(try MathParser().parse(source).linearizedText == text)
+        #expect(try MathTypeset.Syntax.Parser().parse(source).linearizedText == text)
     }
 }

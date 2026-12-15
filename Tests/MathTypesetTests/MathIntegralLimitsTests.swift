@@ -6,8 +6,8 @@ import Testing
 @Suite("Display style: an integral's limits are beside it")
 struct MathIntegralLimitsTests {
     private func runs(_ source: String) throws -> [(text: String, x: Double, y: Double, size: Double)] {
-        let layout = MathLayout(font: .regular, color: .black) { Double($0.text.count) * $0.size * 0.5 }
-        let box = try layout.layout(MathParser().parse(source).root, size: 10, displayStyle: true)
+        let layout = MathTypeset.Layout.Engine(font: .regular, color: .black) { Double($0.text.count) * $0.size * 0.5 }
+        let box = try layout.layout(MathTypeset.Syntax.Parser().parse(source).root, size: 10, displayStyle: true)
         return box.elements.compactMap { element in
             if case let .text(run, x, y) = element {
                 (run.text, x, y, run.size)

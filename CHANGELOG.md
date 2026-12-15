@@ -9,6 +9,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Source breaking: every type is nested under the package name** (issue 3). A type is written
+  `MathTypeset.<Area>.<Name>`; the flat names are gone and no alias stays. The old to new table:
+
+  | Old | New |
+  |---|---|
+  | `MathNode` | `MathTypeset.Syntax.Node` |
+  | `MathParser` | `MathTypeset.Syntax.Parser` |
+  | `MathParser.ParsedFormula` | `MathTypeset.Syntax.Parser.Formula` |
+  | `MathParser.ParseError` | `MathTypeset.Syntax.Parser.Failure` |
+  | `MathLayout` | `MathTypeset.Layout.Engine` |
+  | `MathLayout.SymbolStyle` | `MathTypeset.Layout.Engine.SymbolStyle` |
+  | `MathLayout.LayoutError` | `MathTypeset.Layout.Engine.Failure` |
+  | `MathBox` | `MathTypeset.Layout.Box` |
+  | `MathRun` | `MathTypeset.Layout.Run` |
+  | `MathLayoutElement` | `MathTypeset.Layout.Element` |
+  | `MathLayoutMetrics` | `MathTypeset.Layout.Metrics` |
+  | `MathColor` | `MathTypeset.Style.Color` |
+  | `MathFontStyle`, `MathFontStyle.Variant` | `MathTypeset.Style.Font`, `MathTypeset.Style.Font.Variant` |
+  | `MathLinearizer` | `MathTypeset.Speech.Linearizer` |
+  | `TrueTypeMathTable` | `MathTypeset.OpenType.Table` |
+  | `TrueTypeMathTable.MathValueRecord` | `MathTypeset.OpenType.Table.ValueRecord` |
+  | `TrueTypeMathTable.MathKernRecord`, `.MathKern` | `MathTypeset.OpenType.Table.KernRecord`, `.Kern` |
+  | `TrueTypeMathTable.Constants`, `.GlyphInfo`, `.Variants`, `.GlyphConstruction`, `.GlyphVariant`, `.GlyphAssembly`, `.GlyphPart`, `.GlyphValueRecord` | the same names under `MathTypeset.OpenType.Table` |
+  | `TrueTypeMathTableParser` | `MathTypeset.OpenType.Table.Parser` |
+  | `TrueTypeByteReader` | `MathTypeset.OpenType.ByteReader` |
+  | `TrueTypeFontError` (was internal) | `MathTypeset.OpenType.Failure`, now public: the public reader and parser throw it |
+
+  The errors are named `Failure` and not `Error`, so that they never collide with `Swift.Error` in a `catch`.
+  `scripts/check-package-namespace.sh` refuses a flat public type; the reviewed list is `Knowledge/public-names.md`.
 - A MATH constant of zero in a font is now used as zero, where a fraction of the size stood before. A rule thickness
   of zero still draws the fallback bar.
 
@@ -16,19 +45,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `docs/grammar.md`, the TeX subset the parser reads, held to the parser by a test. A formula whose `\begin` and `\end`
   name different environments is now refused; it was typeset as the first of the two.
-- `MathLayout.accentInk`, where the ink of an accent character lies in the face, and `latinModernAccentInk` for Latin
+- `MathTypeset.Layout.Engine.accentInk`, where the ink of an accent character lies in the face, and `latinModernAccentInk` for Latin
   Modern Math. With it a hat, a tilde, an arrow or a bar stands just above its letter. A hat stood about two thirds of
   an em above an x, into the line above. Without the table the layout is unchanged.
 - The commands `\varpi`, `\varrho` and `\varsigma`. A formula that used one did not parse.
-- `\boxed` and `\textcolor` with the base colour names of `xcolor`. `MathNode` gains the cases `boxed` and `colored`,
-  and `MathParser.ParseError` gains `unknownColor`: a consumer that switches over either has new cases to handle.
+- `\boxed` and `\textcolor` with the base colour names of `xcolor`. `MathTypeset.Syntax.Node` gains the cases `boxed` and `colored`,
+  and `MathTypeset.Syntax.Parser.Failure` gains `unknownColor`: a consumer that switches over either has new cases to handle.
 
 ### Fixed
 
 - In display style the scripts of `\int` and `\oint` stand beside the sign, as in TeX, not above and below it.
 - A formula nested thousands deep overflowed the stack and ended the program. The parser now refuses more than
-  `MathParser.maximumNesting` (50) levels with `ParseError.nestingTooDeep`. Code that switches over every
-  `ParseError` needs the new case.
+  `MathTypeset.Syntax.Parser.maximumNesting` (50) levels with `Failure.nestingTooDeep`. Code that switches over every
+  `Failure` of the parser needs the new case.
 - Braces inside `\text{...}` were refused. They now group and are not drawn, and `\{` and `\}` are the braces.
 - A small malformed font could make the MATH table reader build very large arrays, because many glyphs may name
   overlapping constructions. Each offset is now read once, and a table whose constructions and kern tables hold more
@@ -44,10 +73,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the partial sign are italic. Digits, uppercase Greek, function and operator names and the content of `\text` stay
   upright. Only the drawn glyph changes; atom classes, spacing rules and the linearized text keep the typed characters.
   A font that lacks the glyph, and the ASCII fallback, draw as before. The italic correction of a letter is not applied.
-- New for a consumer that draws or reads a formula itself: `MathLayout.drawnText(forTyped:)`,
-  `drawnText(forSymbol:linearized:)` and `MathLayout.readingText(ofDrawn:)`, which turns an italic letter back into the
+- New for a consumer that draws or reads a formula itself: `MathTypeset.Layout.Engine.drawnText(forTyped:)`,
+  `drawnText(forSymbol:linearized:)` and `MathTypeset.Layout.Engine.readingText(ofDrawn:)`, which turns an italic letter back into the
   typed one.
-- **Source breaking:** `MathNode` has a new case, `upright`, for the content of `\text`. A consumer that switches over
+- **Source breaking:** `MathTypeset.Syntax.Node` has a new case, `upright`, for the content of `\text`. A consumer that switches over
   every case must handle it.
 
 ## [0.8.0] - 2026-11-25

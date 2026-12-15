@@ -12,8 +12,8 @@ import Testing
 struct MathSpacingOracleTests {
     typealias Class = MathSpacingReference.AtomClass
 
-    private func makeLayout(script: Bool = false) -> MathLayout {
-        var layout = MathLayout(
+    private func makeLayout(script: Bool = false) -> MathTypeset.Layout.Engine {
+        var layout = MathTypeset.Layout.Engine(
             font: .regular,
             color: .black,
             measureText: { run in Double(run.text.count) * run.size * 0.6 },
@@ -24,7 +24,7 @@ struct MathSpacingOracleTests {
     }
 
     private func width(of source: String, displayStyle: Bool, size: Double, script: Bool = false) throws -> Double {
-        let formula = try MathParser().parse(source)
+        let formula = try MathTypeset.Syntax.Parser().parse(source)
         return try makeLayout(script: script).layout(formula.root, size: size, displayStyle: displayStyle).width
     }
 
@@ -50,7 +50,7 @@ struct MathSpacingOracleTests {
     @Test("the content of a superscript is laid out in the script style: no medium space around its plus sign")
     func superscriptContentIsScriptStyle() throws {
         let size = 10.0
-        let metrics = MathLayoutMetrics.default
+        let metrics = MathTypeset.Layout.Metrics.default
         let scriptSize = metrics.scriptSize(size: size)
         let base = try width(of: "x", displayStyle: false, size: size)
         let content = try width(of: "1+1", displayStyle: false, size: scriptSize, script: true)
@@ -91,7 +91,7 @@ struct MathSpacingOracleTests {
     @Test("the limits of a big operator are laid out in the script style: no thick spaces around the relation inside")
     func limitsAreScriptStyle() throws {
         let size = 10.0
-        let scriptSize = MathLayoutMetrics.default.scriptSize(size: size)
+        let scriptSize = MathTypeset.Layout.Metrics.default.scriptSize(size: size)
         let lower = try width(of: "1=1=1=1", displayStyle: false, size: scriptSize, script: true)
         let whole = try width(of: #"\sum_{1=1=1=1}"#, displayStyle: true, size: size)
         #expect(abs(whole - lower) < tolerance, "the limit is the widest part: \(whole) versus \(lower)")
@@ -145,7 +145,7 @@ struct MathSpacingOracleTests {
         layout.symbolStyle = .asciiFallback
         let size = 10.0
         func measure(_ source: String) throws -> Double {
-            try layout.layout(MathParser().parse(source).root, size: size, displayStyle: false).width
+            try layout.layout(MathTypeset.Syntax.Parser().parse(source).root, size: size, displayStyle: false).width
         }
         // "alpha" and "beta" are 5 and 4 glyphs; the typed space is one glyph and only where the two would touch.
         #expect(try abs(measure(#"\alpha \beta"#) - (5 + 4 + 1) * glyph) < tolerance)
@@ -155,8 +155,8 @@ struct MathSpacingOracleTests {
 
     @Test("a symbol that has no class is reported by name and not guessed")
     func unclassifiedSymbolIsReported() {
-        let node = MathNode.sequence([.text("1"), .symbol(display: "\u{2602}", linearized: "umbrella", isBigOperator: false)])
-        #expect(throws: MathLayout.LayoutError.unclassifiedSymbol("\u{2602}")) {
+        let node = MathTypeset.Syntax.Node.sequence([.text("1"), .symbol(display: "\u{2602}", linearized: "umbrella", isBigOperator: false)])
+        #expect(throws: MathTypeset.Layout.Engine.Failure.unclassifiedSymbol("\u{2602}")) {
             try makeLayout().layout(node, size: 10, displayStyle: false)
         }
     }
@@ -189,7 +189,7 @@ struct MathSpacingOracleTests {
         for command in Self.symbolCommands {
             do {
                 _ = try width(of: "1\\\(command) 1", displayStyle: false, size: 10)
-            } catch let error as MathLayout.LayoutError {
+            } catch let error as MathTypeset.Layout.Engine.Failure {
                 unclassified.append("\(command): \(error)")
             }
         }
@@ -249,7 +249,7 @@ struct MathSpacingOracleTests {
             for right in Class.allCases {
                 for large in [true, false] {
                     let key = MathSpacingReference.mu(between: left, and: right, largeStyle: large)
-                    let ours = MathSpacing.mu(between: code(left), and: code(right), largeStyle: large)
+                    let ours = MathTypeset.Layout.Spacing.mu(between: code(left), and: code(right), largeStyle: large)
                     if key != ours {
                         differences.append("\(left) then \(right), \(large ? "large" : "script"): key \(String(describing: key)), code \(String(describing: ours))")
                     }
@@ -259,7 +259,7 @@ struct MathSpacingOracleTests {
         #expect(differences.isEmpty, "\(differences.count) cells differ: \(differences.joined(separator: "; "))")
     }
 
-    private func code(_ atom: Class) -> MathAtomClass {
+    private func code(_ atom: Class) -> MathTypeset.Layout.AtomClass {
         [.ord, .op, .bin, .rel, .open, .close, .punct, .inner][atom.rawValue]
     }
 

@@ -21,23 +21,23 @@ struct MathNestingTests {
 
     @Test("the deepest formula allowed is parsed, linearized and laid out", arguments: ways.indices)
     func atTheLimit(way: Int) throws {
-        let parsed = try MathParser().parse(Self.formula(way, depth: MathParser.maximumNesting - 1))
+        let parsed = try MathTypeset.Syntax.Parser().parse(Self.formula(way, depth: MathTypeset.Syntax.Parser.maximumNesting - 1))
         #expect(!parsed.linearizedText.isEmpty)
-        let layout = MathLayout(font: .regular, color: .black) { Double($0.text.count) * $0.size * 0.5 }
+        let layout = MathTypeset.Layout.Engine(font: .regular, color: .black) { Double($0.text.count) * $0.size * 0.5 }
         #expect(try layout.layout(parsed.root, size: 10, displayStyle: true).width > 0)
     }
 
     @Test("one level more is refused by name", arguments: ways.indices)
     func overTheLimit(way: Int) {
-        #expect(throws: MathParser.ParseError.nestingTooDeep) {
-            try MathParser().parse(Self.formula(way, depth: MathParser.maximumNesting))
+        #expect(throws: MathTypeset.Syntax.Parser.Failure.nestingTooDeep) {
+            try MathTypeset.Syntax.Parser().parse(Self.formula(way, depth: MathTypeset.Syntax.Parser.maximumNesting))
         }
     }
 
     @Test("a hundred thousand open braces are refused, not a crash")
     func veryDeep() {
-        #expect(throws: MathParser.ParseError.nestingTooDeep) {
-            try MathParser().parse(String(repeating: "{", count: 100_000))
+        #expect(throws: MathTypeset.Syntax.Parser.Failure.nestingTooDeep) {
+            try MathTypeset.Syntax.Parser().parse(String(repeating: "{", count: 100_000))
         }
     }
 }

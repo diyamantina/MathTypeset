@@ -6,7 +6,7 @@ DOCUMENTED (`plain.tex` from the CTAN archive, `systems/knuth/dist/lib/plain.tex
 
 ## What the layout does
 
-MEASURED (`MathGlyphStyleTests`): the change is in the drawn glyph only (`MathLayout+TeXGlyphs.swift`). The expected italic characters are checked by their Unicode names from the standard library. The italic small h is U+210E, the Planck constant; the italic alphabet has no character at its own place.
+MEASURED (`MathGlyphStyleTests`): the change is in the drawn glyph only (`MathTypeset.Layout.Engine+TeXGlyphs.swift`). The expected italic characters are checked by their Unicode names from the standard library. The italic small h is U+210E, the Planck constant; the italic alphabet has no character at its own place.
 
 ## What a PDF consumer has to do
 

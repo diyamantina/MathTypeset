@@ -6,9 +6,9 @@ import Testing
 /// constant is the constant itself.
 @Suite("Math layout metrics: closed forms with and without the font's constants")
 struct MathMetricsOracleTests {
-    static func constants(overriding: [TrueTypeMathTable.Constants.ValueName: Int16] = [:]) -> TrueTypeMathTable.Constants {
-        var values: [TrueTypeMathTable.Constants.ValueName: TrueTypeMathTable.MathValueRecord] = [:]
-        for (index, name) in TrueTypeMathTable.Constants.ValueName.allCases.enumerated() {
+    static func constants(overriding: [MathTypeset.OpenType.Table.Constants.ValueName: Int16] = [:]) -> MathTypeset.OpenType.Table.Constants {
+        var values: [MathTypeset.OpenType.Table.Constants.ValueName: MathTypeset.OpenType.Table.ValueRecord] = [:]
+        for (index, name) in MathTypeset.OpenType.Table.Constants.ValueName.allCases.enumerated() {
             values[name] = .init(value: overriding[name] ?? MathTableFixture.constantValue(index: index), deviceOffset: 0)
         }
         return .init(
@@ -21,10 +21,10 @@ struct MathMetricsOracleTests {
         )
     }
 
-    static let box = MathBox(width: 10, height: 100, depth: 20, elements: [])
+    static let box = MathTypeset.Layout.Box(width: 10, height: 100, depth: 20, elements: [])
 
     /// Every metric at size 1000, in one order.
-    static func measured(_ m: MathLayoutMetrics) -> [Double] {
+    static func measured(_ m: MathTypeset.Layout.Metrics) -> [Double] {
         [
             m.textHeight(size: 1000), m.textDepth(size: 1000), m.fractionChildSize(size: 1000), m.fractionPadding(size: 1000),
             m.fractionNumeratorGap(size: 1000, displayStyle: false), m.fractionNumeratorGap(size: 1000, displayStyle: true),
@@ -61,19 +61,19 @@ struct MathMetricsOracleTests {
 
     @Test("with the fixture's constants every metric that has one takes it")
     func openType() {
-        let metrics = MathLayoutMetrics.openType(constants: Self.constants(), unitsPerEm: 1000)
+        let metrics = MathTypeset.Layout.Metrics.openType(constants: Self.constants(), unitsPerEm: 1000)
         #expect(Self.agree(Self.measured(metrics), Self.fromFont), "\(Self.measured(metrics))")
     }
 
     @Test("zero units per em gives the metrics without a font")
     func zeroUnitsPerEm() {
-        #expect(MathLayoutMetrics.openType(constants: Self.constants(), unitsPerEm: 0) == .default)
+        #expect(MathTypeset.Layout.Metrics.openType(constants: Self.constants(), unitsPerEm: 0) == .default)
     }
 
     @Test("a constant of zero is the font's value; a negative one is read as absent")
     func zeroConstant() {
         let constants = Self.constants(overriding: [.spaceAfterScript: 0, .fractionNumeratorGapMin: -5])
-        let metrics = MathLayoutMetrics.openType(constants: constants, unitsPerEm: 1000)
+        let metrics = MathTypeset.Layout.Metrics.openType(constants: constants, unitsPerEm: 1000)
         #expect(metrics.spaceAfterScript(size: 1000) == 0)
         #expect(metrics.fractionNumeratorGap(size: 1000, displayStyle: false) == 240)
     }
@@ -81,7 +81,7 @@ struct MathMetricsOracleTests {
     @Test("a rule thickness of zero keeps the bar")
     func zeroRuleThickness() {
         let constants = Self.constants(overriding: [.fractionRuleThickness: 0, .radicalRuleThickness: 0])
-        let metrics = MathLayoutMetrics.openType(constants: constants, unitsPerEm: 1000)
+        let metrics = MathTypeset.Layout.Metrics.openType(constants: constants, unitsPerEm: 1000)
         #expect(metrics.fractionRuleThickness(size: 1000) == 45)
         #expect(metrics.radicalRuleThickness(size: 1000) == 45)
     }

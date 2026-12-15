@@ -109,7 +109,7 @@ struct MathOracleDocumentTests {
             return line.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }
         }
         #expect(rows.count == MathTableFixture.valueRecordCount)
-        let names = TrueTypeMathTable.Constants.ValueName.allCases
+        let names = MathTypeset.OpenType.Table.Constants.ValueName.allCases
         for (index, row) in rows.enumerated() where row.count == 4 {
             #expect(row[0] == String(index), "row \(index): place")
             #expect(row[1] == names[index].rawValue, "row \(index): name")

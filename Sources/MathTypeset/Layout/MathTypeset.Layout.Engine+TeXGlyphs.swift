@@ -6,8 +6,8 @@ import Foundation
 ///
 /// The change is in the glyph only. The tree, the atom classes and the linearized text keep the typed characters, so a formula is spaced, spoken
 /// and searched as before. A math italic letter's italic correction from the font's MATH table is not applied.
-extension MathLayout {
-    /// The text a typed character (``MathNode/text(_:)``) is drawn with. A run of more than one character is a word and stays as it is. A consumer
+extension MathTypeset.Layout.Engine {
+    /// The text a typed character (``MathTypeset/Syntax/Node/text(_:)``) is drawn with. A run of more than one character is a word and stays as it is. A consumer
     /// that draws part of a formula itself, as running text, asks here so that it draws what ``layout(_:size:displayStyle:)`` draws.
     public func drawnText(forTyped text: String) -> String {
         guard let scalar = text.unicodeScalars.first, text.unicodeScalars.count == 1 else {
@@ -19,7 +19,7 @@ extension MathLayout {
         return Self.mathItalic(scalar).flatMap(covered) ?? text
     }
 
-    /// The text a symbol command (``MathNode/symbol(display:linearized:isBigOperator:)``) is drawn with: its italic form for a lowercase Greek
+    /// The text a symbol command (``MathTypeset/Syntax/Node/symbol(display:linearized:isBigOperator:)``) is drawn with: its italic form for a lowercase Greek
     /// letter or the partial sign, else its glyph or its transliteration as the symbol style and the font allow.
     public func drawnText(forSymbol display: String, linearized: String) -> String {
         if let scalar = display.unicodeScalars.first, display.unicodeScalars.count == 1, !scalar.isASCII,

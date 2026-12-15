@@ -12,8 +12,8 @@ struct MathTableSubtableTests {
         MathTableSharedOffsetTests.words(values)
     }
 
-    static func parse(_ bytes: [UInt8]) throws -> TrueTypeMathTable {
-        try TrueTypeMathTableParser(bytes: bytes, numGlyphs: Fixture.numGlyphs).parse()
+    static func parse(_ bytes: [UInt8]) throws -> MathTypeset.OpenType.Table {
+        try MathTypeset.OpenType.Table.Parser(bytes: bytes, numGlyphs: Fixture.numGlyphs).parse()
     }
 
     /// The valid table with `table` at its end as the top accent attachments.
@@ -39,7 +39,7 @@ struct MathTableSubtableTests {
 
     @Test("a top accent count that is not the coverage's is refused")
     func topAccentCount() {
-        let expected = TrueTypeFontError.malformedTable(
+        let expected = MathTypeset.OpenType.Failure.malformedTable(
             tag: "MATH",
             reason: "MathTopAccentAttachment count must match its coverage glyph count",
         )
@@ -72,7 +72,7 @@ struct MathTableSubtableTests {
         // an italics correction, its device offset, 99 parts and the parts themselves.
         table += (0 ..< glyphs).flatMap { [UInt16(blockStart + $0 * 2 - (constructionsStart + $0 * 4)), 0] }
         table += Array(repeating: 99, count: 3 + 99 * 5 + glyphs)
-        let expected = TrueTypeFontError.malformedTable(tag: "MATH", reason: "constructions and kern tables overlap")
+        let expected = MathTypeset.OpenType.Failure.malformedTable(tag: "MATH", reason: "constructions and kern tables overlap")
         #expect(throws: expected) { try Self.parse(Self.variants(table)) }
     }
 }

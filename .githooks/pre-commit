@@ -198,6 +198,11 @@ while IFS= read -r file; do
   done <<<"$EMOJI_TELLS"
 done <<<"$SCAN_FILES"
 
+# Package namespace gate: a public type with a flat name is refused.
+if ! sh scripts/check-package-namespace.sh >&2; then
+  FAIL=1
+fi
+
 if [ "$FAIL" -ne 0 ]; then
   printf '\n' >&2
   printf 'Hook scope: only ADDED lines in the staged diff are gated.\n' >&2

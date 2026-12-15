@@ -14,13 +14,13 @@ struct MathTextBraceTests {
 
     @Test("braces group and are not drawn", arguments: read.indices)
     func grouped(row: Int) throws {
-        #expect(try MathParser().parse(Self.read[row].source).linearizedText == Self.read[row].text)
+        #expect(try MathTypeset.Syntax.Parser().parse(Self.read[row].source).linearizedText == Self.read[row].text)
     }
 
     @Test("a group left open is refused", arguments: ["\\text{a {b}", "\\text{{{a}}", "\\text{a\\}"])
     func open(source: String) {
-        #expect(throws: MathParser.ParseError.unmatchedGroup) {
-            try MathParser().parse(source)
+        #expect(throws: MathTypeset.Syntax.Parser.Failure.unmatchedGroup) {
+            try MathTypeset.Syntax.Parser().parse(source)
         }
     }
 }

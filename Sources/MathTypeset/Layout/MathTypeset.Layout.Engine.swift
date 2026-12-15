@@ -1,0 +1,610 @@
+import Foundation
+
+public extension MathTypeset.Layout {
+    struct Engine {
+        public var font: MathTypeset.Style.Font
+        public var color: MathTypeset.Style.Color
+        public var measureText: (Run) throws -> Double
+        public var metrics: Metrics
+        public var symbolStyle: SymbolStyle
+        /// Answers, for a symbol's Unicode `display` string, whether the active font
+        /// can draw it. Consulted only when ``symbolStyle`` is
+        /// ``SymbolStyle/unicodeWhereCovered``. Like ``measureText``, the consumer
+        /// supplies it; the engine never inspects the font program itself.
+        public var symbolCoverage: ((String) -> Bool)?
+        /// Where the ink of an accent character lies in the active face, from its baseline, in ems of the character's size,
+        /// keyed by the character. An accent character sits well above its own baseline, by an amount the face decides, so
+        /// the layout cannot place it close to its letter without this. A character that is not listed is placed with its
+        /// baseline above the letter's box, higher than it need be. ``latinModernAccentInk`` is the table for Latin Modern
+        /// Math.
+        public var accentInk: [String: ClosedRange<Double>] = [:]
+
+        /// MEASURED from Latin Modern Math drawn at 720 dots an inch, to about a hundredth of an em.
+        public static let latinModernAccentInk: [String: ClosedRange<Double>] = [
+            "^": 0.57 ... 0.75,
+            "~": 0.20 ... 0.31,
+            "\u{2192}": -0.01 ... 0.50,
+        ]
+
+        /// True while the content of a script is laid out: the spaces that only the display and text styles have are not added.
+        /// (The full cascade of the four styles is slice 2.)
+        var isScriptStyle = false
+
+        /// A copy of this layout for the content of a script.
+        private func scripted() -> Engine {
+            var copy = self
+            copy.isScriptStyle = true
+            return copy
+        }
+
+        public init(
+            font: MathTypeset.Style.Font,
+            color: MathTypeset.Style.Color,
+            measureText: @escaping (Run) throws -> Double,
+            metrics: Metrics = .default,
+            symbolStyle: SymbolStyle = .unicode,
+            symbolCoverage: ((String) -> Bool)? = nil,
+        ) {
+            self.font = font
+            self.color = color
+            self.measureText = measureText
+            self.metrics = metrics
+            self.symbolStyle = symbolStyle
+            self.symbolCoverage = symbolCoverage
+        }
+
+        public func layout(
+            _ node: MathTypeset.Syntax.Node,
+            size: Double,
+            displayStyle: Bool,
+        ) throws -> Box {
+            switch node {
+            case let .sequence(children):
+                try layoutSequence(children, size: size, displayStyle: displayStyle)
+            case let .text(text):
+                try layoutText(drawnText(forTyped: text), size: size)
+            case let .upright(text):
+                try layoutText(text, size: size)
+            case let .symbol(display, linearized, _):
+                try layoutText(drawnText(forSymbol: display, linearized: linearized), size: size)
+            case let .space(em):
+                Box(width: em * size, height: 0, depth: 0, elements: [])
+            case let .fraction(numerator, denominator):
+                try layoutFraction(
+                    numerator: numerator,
+                    denominator: denominator,
+                    size: size,
+                    displayStyle: displayStyle,
+                )
+            case let .radical(radicand):
+                try layoutRadical(radicand, size: size, displayStyle: displayStyle)
+            case let .scripts(base, subscriptNode, superscriptNode):
+                try layoutScripts(
+                    base: base,
+                    subscriptNode: subscriptNode,
+                    superscriptNode: superscriptNode,
+                    size: size,
+                    displayStyle: displayStyle,
+                )
+            case let .accent(symbol, _, isOverline, base):
+                try layoutAccent(
+                    symbol: symbol,
+                    isOverline: isOverline,
+                    base: base,
+                    size: size,
+                    displayStyle: displayStyle,
+                )
+            case let .matrix(rows, open, close, leftAlign):
+                try layoutMatrix(
+                    rows: rows,
+                    open: open,
+                    close: close,
+                    leftAlign: leftAlign,
+                    size: size,
+                )
+            case let .scaledDelimiter(symbol, scale):
+                try layoutText(symbol, size: size * scale)
+            case let .boxed(body):
+                try layoutBoxed(body, size: size)
+            case let .colored(color, body):
+                try colored(color).layout(body, size: size, displayStyle: displayStyle)
+            }
+        }
+
+        /// A copy of this layout that draws in `color`.
+        private func colored(_ color: MathTypeset.Style.Color) -> Engine {
+            var copy = self
+            copy.color = color
+            return copy
+        }
+
+        /// The frame of `\boxed`: LaTeX's `\fbox` around the content in the display style, with a rule of 0.4 pt and a
+        /// separation of 3 pt at a size of 10 pt. The frame stands on the baseline of the content.
+        private func layoutBoxed(
+            _ body: MathTypeset.Syntax.Node,
+            size: Double,
+        ) throws -> Box {
+            let content = try layout(body, size: size, displayStyle: true)
+            let thickness = size * 0.04
+            let inset = size * 0.3 + thickness
+            let width = content.width + inset * 2
+            let height = content.height + inset
+            let depth = content.depth + inset
+
+            var elements: [Element] = [
+                .rule(x: 0, y: height - thickness, width: width, height: thickness, color: color),
+                .rule(x: 0, y: -depth, width: width, height: thickness, color: color),
+                .rule(x: 0, y: -depth, width: thickness, height: height + depth, color: color),
+                .rule(x: width - thickness, y: -depth, width: thickness, height: height + depth, color: color),
+            ]
+            elements += content.elements.map { $0.offsetBy(x: inset, y: 0) }
+            return Box(width: width, height: height, depth: depth, elements: elements)
+        }
+
+        private func layoutMatrix(
+            rows: [[MathTypeset.Syntax.Node]],
+            open: String,
+            close: String,
+            leftAlign: Bool,
+            size: Double,
+        ) throws -> Box {
+            let cellBoxes = try rows.map { try $0.map { try layout($0, size: size, displayStyle: false) } }
+            guard let columnCount = cellBoxes.map(\.count).max(), columnCount > 0 else {
+                return Box(width: 0, height: 0, depth: 0, elements: [])
+            }
+
+            var columnWidths = [Double](repeating: 0, count: columnCount)
+            for row in cellBoxes {
+                for (column, box) in row.enumerated() {
+                    columnWidths[column] = max(columnWidths[column], box.width)
+                }
+            }
+            let columnGap = size * 0.6
+            let rowGap = size * 0.3
+            let rowHeights = cellBoxes.map { $0.map(\.height).max() ?? metrics.textHeight(size: size) }
+            let rowDepths = cellBoxes.map { $0.map(\.depth).max() ?? metrics.textDepth(size: size) }
+            let stackHeight = zip(rowHeights, rowDepths).reduce(0) { $0 + $1.0 + $1.1 }
+                + rowGap * Double(max(0, cellBoxes.count - 1))
+            let axisY = metrics.axisHeight(size: size)
+            let topY = axisY + stackHeight / 2
+            let gridWidth = columnWidths.reduce(0, +) + columnGap * Double(max(0, columnCount - 1))
+            let delimiterSize = min(max(stackHeight, size), size * 3)
+            let delimiterY = axisY - delimiterSize * 0.3
+
+            var elements: [Element] = []
+            var xOrigin = 0.0
+            if !open.isEmpty {
+                let openBox = try layoutText(open, size: delimiterSize)
+                elements += openBox.elements.map { $0.offsetBy(x: 0, y: delimiterY) }
+                xOrigin = openBox.width + columnGap * 0.5
+            }
+
+            var cursorY = topY
+            for (rowIndex, row) in cellBoxes.enumerated() {
+                let rowBaseline = cursorY - rowHeights[rowIndex]
+                var columnX = xOrigin
+                for column in 0 ..< columnCount {
+                    if column < row.count {
+                        let box = row[column]
+                        let cellX = columnX + (leftAlign ? 0 : (columnWidths[column] - box.width) / 2)
+                        elements += box.elements.map { $0.offsetBy(x: cellX, y: rowBaseline) }
+                    }
+                    columnX += columnWidths[column] + columnGap
+                }
+                cursorY = rowBaseline - rowDepths[rowIndex] - rowGap
+            }
+
+            var totalWidth = xOrigin + gridWidth
+            if !close.isEmpty {
+                let closeBox = try layoutText(close, size: delimiterSize)
+                elements += closeBox.elements.map { $0.offsetBy(x: totalWidth + columnGap * 0.5, y: delimiterY) }
+                totalWidth += columnGap * 0.5 + closeBox.width
+            }
+
+            return Box(
+                width: totalWidth,
+                height: topY,
+                depth: max(0, stackHeight / 2 - axisY),
+                elements: elements,
+            )
+        }
+
+        private func layoutAccent(
+            symbol: String,
+            isOverline: Bool,
+            base: MathTypeset.Syntax.Node,
+            size: Double,
+            displayStyle: Bool,
+        ) throws -> Box {
+            let baseBox = try layout(base, size: size, displayStyle: displayStyle)
+            let gap = size * 0.12
+            let ruleThickness = metrics.radicalRuleThickness(size: size)
+            var elements = baseBox.elements
+
+            // With the face's ink known, the mark clears the top of the ink of the letter, which is lower for a small letter
+            // than the box of a line of text.
+            let inkGap = size * 0.08
+            let baseTop = Self.isShortLetter(base) ? size * 0.45 : baseBox.height
+
+            if isOverline {
+                let ruleY = accentInk.isEmpty ? baseBox.height + gap : baseTop + inkGap
+                elements.append(.rule(
+                    x: 0,
+                    y: ruleY,
+                    width: baseBox.width,
+                    height: ruleThickness,
+                    color: color,
+                ))
+                return Box(
+                    width: baseBox.width,
+                    height: max(baseBox.height, ruleY + ruleThickness),
+                    depth: baseBox.depth,
+                    elements: elements,
+                )
+            }
+
+            // The vector arrow is the one accent outside ASCII, so a layout that cannot draw it writes `>`. Its glyph is the arrow of running text, a
+            // full em wide, so it is set smaller to sit over one letter, near the width of TeX's own accent (`plain.tex`: `\vec` is a math accent of
+            // the math italic family).
+            let arrow = "\u{2192}"
+            let drawn = symbol == arrow ? symbolText(display: arrow, linearized: ">") : symbol
+            let accentSize = size * (drawn == arrow ? 0.6 : 0.9)
+            let accent = try layoutText(drawn, size: accentSize)
+            let accentX = max(0, (baseBox.width - accent.width) / 2)
+            let ink = accentInk[drawn]
+            let accentY = ink.map { baseTop + inkGap - $0.lowerBound * accentSize } ?? baseBox.height + gap
+            elements += accent.elements.map { $0.offsetBy(x: accentX, y: accentY) }
+            return Box(
+                width: max(baseBox.width, accentX + accent.width),
+                height: ink.map { max(baseBox.height, accentY + $0.upperBound * accentSize) } ?? accentY + accent.height,
+                depth: baseBox.depth,
+                elements: elements,
+            )
+        }
+
+        /// A single letter that stands no taller than an x: Latin and Greek lower case without an ascender.
+        private static func isShortLetter(_ node: MathTypeset.Syntax.Node) -> Bool {
+            let short = "acegmnopqrsuvwxyzαγεηικμνοπρστυχω"
+            return switch node {
+            case let .text(text):
+                text.count == 1 && short.contains(text)
+            case let .symbol(display, _, _):
+                display.count == 1 && short.contains(display)
+            case let .sequence(children):
+                children.count == 1 && isShortLetter(children[0])
+            default:
+                false
+            }
+        }
+
+        private func layoutSequence(
+            _ children: [MathTypeset.Syntax.Node],
+            size: Double,
+            displayStyle: Bool,
+        ) throws -> Box {
+            var cursor = 0.0
+            var elements: [Element] = []
+            var height = 0.0
+            var depth = 0.0
+
+            // The classes of the atoms, after the two rules that turn a binary operator without two operands into an ordinary atom;
+            // nil for a child that is not an atom (a typed space, an explicit space): it has no space of its own by class.
+            let classes = try Self.cancelledClasses(of: children)
+            var previous: AtomClass?
+            var previousDrawn: (text: String, isSymbol: Bool)?
+            var typedSpace: Box?
+
+            for (child, atom) in zip(children, classes) {
+                let drawn = drawnText(of: child)
+                if let atom {
+                    var glue = 0
+                    if let previous, let mu = Spacing.mu(between: previous, and: atom, largeStyle: !isScriptStyle) {
+                        glue = mu
+                        cursor += Double(mu) * size / 18
+                    }
+                    // A typed space is ignored in math, as in TeX, except where two words drawn from symbols would run together
+                    // (`\alpha \beta` drawn as "alpha" and "beta" in the ASCII fallback) and the classes give no space between them.
+                    if let typedSpace, glue == 0, let previousDrawn, let drawn, previousDrawn.isSymbol || drawn.isSymbol,
+                       previousDrawn.text.last?.isASCIIWordCharacter == true, drawn.text.first?.isASCIIWordCharacter == true
+                    {
+                        cursor += typedSpace.width
+                    }
+                    previous = atom
+                    typedSpace = nil
+                } else if case let .text(text) = child, text.allSatisfy(\.isWhitespace) {
+                    // A typed space is ignored in math: the space between atoms comes from their classes.
+                    typedSpace = try layout(child, size: size, displayStyle: displayStyle)
+                    continue
+                } else {
+                    typedSpace = nil
+                }
+                previousDrawn = drawn
+                let box = try layout(child, size: size, displayStyle: displayStyle)
+                elements += box.elements.map { $0.offsetBy(x: cursor, y: 0) }
+                cursor += box.width
+                height = max(height, box.height)
+                depth = max(depth, box.depth)
+            }
+
+            return Box(width: cursor, height: height, depth: depth, elements: elements)
+        }
+
+        /// The text a child draws when it is a character or a symbol, and whether it is a symbol; nil for any other node.
+        private func drawnText(of node: MathTypeset.Syntax.Node) -> (text: String, isSymbol: Bool)? {
+            switch node {
+            case let .text(text), let .upright(text):
+                (text, false)
+            case let .symbol(display, linearized, _):
+                (symbolText(display: display, linearized: linearized), true)
+            default:
+                nil
+            }
+        }
+
+        /// The class of each child, or nil for a child that is not an atom, after the cancellation of the binary operators.
+        private static func cancelledClasses(of children: [MathTypeset.Syntax.Node]) throws -> [AtomClass?] {
+            var classes: [AtomClass?] = try children.map(atomClass(of:))
+            var lastIndex: Int?
+            for index in classes.indices {
+                guard let current = classes[index] else {
+                    continue
+                }
+                if let last = lastIndex, let before = classes[last] {
+                    if current == .bin, [.bin, .op, .rel, .open, .punct].contains(before) {
+                        classes[index] = .ord
+                    } else if before == .bin, [.rel, .close, .punct].contains(current) {
+                        classes[last] = .ord
+                    }
+                } else if current == .bin {
+                    classes[index] = .ord
+                }
+                lastIndex = index
+            }
+            if let last = lastIndex, classes[last] == .bin {
+                classes[last] = .ord
+            }
+            return classes
+        }
+
+        /// The class of one node: a character or a symbol by its table, a fraction inner, a scripted atom the class of its base, a
+        /// space no atom, anything else ordinary.
+        private static func atomClass(of node: MathTypeset.Syntax.Node) throws -> AtomClass? {
+            switch node {
+            case let .text(text), let .upright(text):
+                if text.allSatisfy(\.isWhitespace) {
+                    return nil
+                }
+                return text.count == 1 ? text.first.map(AtomClass.ofCharacter) : .ord
+            case let .symbol(display, _, isBigOperator):
+                guard let atom = AtomClass.ofSymbol(display: display, isBigOperator: isBigOperator) else {
+                    throw Failure.unclassifiedSymbol(display)
+                }
+                return atom
+            case .fraction:
+                // `\frac` is a group in LaTeX (`{...\over...}`), hence one ordinary atom; only a bare `\over` would be inner.
+                return .ord
+            case let .scripts(base, _, _):
+                return try atomClass(of: base) ?? .ord
+            case let .scaledDelimiter(symbol, _):
+                return AtomClass.ofDelimiter(symbol)
+            case .space:
+                return nil
+            default:
+                return .ord
+            }
+        }
+
+        /// Picks the drawable string for a symbol command according to
+        /// ``symbolStyle``: the Unicode `display` glyph, the ASCII `linearized`
+        /// transliteration, or a per-symbol choice driven by a font-coverage
+        /// closure.
+        func symbolText(display: String, linearized: String) -> String {
+            switch symbolStyle {
+            case .unicode:
+                display
+            case .asciiFallback:
+                linearized
+            case .unicodeWhereCovered:
+                (symbolCoverage?(display) ?? false) ? display : linearized
+            }
+        }
+
+        private func layoutText(_ text: String, size: Double) throws -> Box {
+            guard !text.isEmpty else {
+                return Box(width: 0, height: 0, depth: 0, elements: [])
+            }
+
+            let run = Run(text: text, font: font, size: size, color: color)
+            return try Box(
+                width: measureText(run),
+                height: metrics.textHeight(size: size),
+                depth: metrics.textDepth(size: size),
+                elements: [.text(run: run, x: 0, y: 0)],
+            )
+        }
+
+        private func layoutFraction(
+            numerator: MathTypeset.Syntax.Node,
+            denominator: MathTypeset.Syntax.Node,
+            size: Double,
+            displayStyle: Bool,
+        ) throws -> Box {
+            let childSize = metrics.fractionChildSize(size: size)
+            let numeratorBox = try layout(numerator, size: childSize, displayStyle: false)
+            let denominatorBox = try layout(denominator, size: childSize, displayStyle: false)
+            let padding = metrics.fractionPadding(size: size)
+            let numeratorGap = metrics.fractionNumeratorGap(size: size, displayStyle: displayStyle)
+            let denominatorGap = metrics.fractionDenominatorGap(size: size, displayStyle: displayStyle)
+            let ruleThickness = metrics.fractionRuleThickness(size: size)
+            let axisY = metrics.axisHeight(size: size)
+            let ruleY = axisY - ruleThickness / 2
+            let width = max(numeratorBox.width, denominatorBox.width) + padding * 2
+            let numeratorBaseline = axisY + ruleThickness / 2 + numeratorGap + numeratorBox.depth
+            let denominatorBaseline = axisY - ruleThickness / 2 - denominatorGap - denominatorBox.height
+            let numeratorX = (width - numeratorBox.width) / 2
+            let denominatorX = (width - denominatorBox.width) / 2
+
+            var elements: [Element] = [
+                .rule(x: 0, y: ruleY, width: width, height: ruleThickness, color: color),
+            ]
+            elements += numeratorBox.elements.map { $0.offsetBy(x: numeratorX, y: numeratorBaseline) }
+            elements += denominatorBox.elements.map { $0.offsetBy(x: denominatorX, y: denominatorBaseline) }
+            let ruleHeight = max(axisY + ruleThickness / 2, 0)
+            let ruleDepth = max(-(axisY - ruleThickness / 2), 0)
+
+            return Box(
+                width: width,
+                height: max(ruleHeight, numeratorBaseline + numeratorBox.height),
+                depth: max(ruleDepth, abs(denominatorBaseline) + denominatorBox.depth),
+                elements: elements,
+            )
+        }
+
+        private func layoutRadical(
+            _ radicand: MathTypeset.Syntax.Node,
+            size: Double,
+            displayStyle: Bool,
+        ) throws -> Box {
+            let radicandBox = try layout(radicand, size: metrics.radicalRadicandSize(size: size), displayStyle: displayStyle)
+            let gap = metrics.radicalHorizontalGap(size: size)
+            let verticalGap = metrics.radicalVerticalGap(size: size, displayStyle: displayStyle)
+            let ruleThickness = metrics.radicalRuleThickness(size: size)
+            let extraAscender = metrics.radicalExtraAscender(size: size)
+
+            // The vinculum (overbar) sits above the radicand; the radical sign is two
+            // strokes drawn as vectors so it scales with the radicand height instead
+            // of being a fixed glyph. The up-stroke meets the left end of the vinculum.
+            let overbarY = radicandBox.height + verticalGap
+            let signWidth = max(size * 0.55, (overbarY + radicandBox.depth) * 0.42)
+            let radicandX = signWidth + gap
+            let valleyX = signWidth * 0.4
+            let bottomY = -radicandBox.depth
+            let leftY = overbarY * 0.45
+
+            var elements: [Element] = [
+                .line(x1: 0, y1: leftY, x2: valleyX, y2: bottomY, thickness: ruleThickness, color: color),
+                .line(x1: valleyX, y1: bottomY, x2: signWidth, y2: overbarY, thickness: ruleThickness, color: color),
+                .rule(x: signWidth, y: overbarY, width: radicandBox.width, height: ruleThickness, color: color),
+            ]
+            elements += radicandBox.elements.map { $0.offsetBy(x: radicandX, y: 0) }
+
+            return Box(
+                width: signWidth + gap + radicandBox.width,
+                height: overbarY + ruleThickness + extraAscender,
+                depth: radicandBox.depth,
+                elements: elements,
+            )
+        }
+
+        private func layoutScripts(
+            base: MathTypeset.Syntax.Node,
+            subscriptNode: MathTypeset.Syntax.Node?,
+            superscriptNode: MathTypeset.Syntax.Node?,
+            size: Double,
+            displayStyle: Bool,
+        ) throws -> Box {
+            let isDisplayOperator = displayStyle && base.isBigOperator
+            if isDisplayOperator, !base.keepsScriptsBeside {
+                return try layoutLimits(
+                    base: base,
+                    lower: subscriptNode,
+                    upper: superscriptNode,
+                    size: size,
+                )
+            }
+
+            // A display integral is drawn large, like the other display operators, with its scripts beside it.
+            let baseSize = isDisplayOperator ? metrics.displayOperatorSize(size: size) : size
+            let baseBox = try layout(base, size: baseSize, displayStyle: displayStyle && !isDisplayOperator)
+            let scriptSize = metrics.scriptSize(size: size)
+            let subscriptBox = try subscriptNode.map { try scripted().layout($0, size: scriptSize, displayStyle: false) }
+            let superscriptBox = try superscriptNode.map { try scripted().layout($0, size: scriptSize, displayStyle: false) }
+            let scriptGap = metrics.spaceAfterScript(size: size)
+            let scriptX = baseBox.width + scriptGap
+            let superscriptY = metrics.superscriptShiftUp(size: size, baseBox: baseBox)
+            let subscriptY = -metrics.subscriptShiftDown(size: size, baseBox: baseBox, scriptSize: scriptSize)
+
+            var elements = baseBox.elements
+            var scriptWidth = 0.0
+            var height = baseBox.height
+            var depth = baseBox.depth
+
+            if let superscriptBox {
+                elements += superscriptBox.elements.map { $0.offsetBy(x: scriptX, y: superscriptY) }
+                scriptWidth = max(scriptWidth, superscriptBox.width)
+                height = max(height, superscriptY + superscriptBox.height)
+            }
+
+            if let subscriptBox {
+                elements += subscriptBox.elements.map { $0.offsetBy(x: scriptX, y: subscriptY) }
+                scriptWidth = max(scriptWidth, subscriptBox.width)
+                depth = max(depth, abs(subscriptY) + subscriptBox.depth)
+            }
+
+            return Box(
+                width: baseBox.width + scriptGap + scriptWidth,
+                height: height,
+                depth: depth,
+                elements: elements,
+            )
+        }
+
+        private func layoutLimits(
+            base: MathTypeset.Syntax.Node,
+            lower: MathTypeset.Syntax.Node?,
+            upper: MathTypeset.Syntax.Node?,
+            size: Double,
+        ) throws -> Box {
+            let baseBox = try layout(base, size: metrics.displayOperatorSize(size: size), displayStyle: false)
+            let scriptSize = metrics.scriptSize(size: size)
+            let lowerBox = try lower.map { try scripted().layout($0, size: scriptSize, displayStyle: false) }
+            let upperBox = try upper.map { try scripted().layout($0, size: scriptSize, displayStyle: false) }
+            let upperGap = metrics.upperLimitGap(size: size)
+            let lowerGap = metrics.lowerLimitGap(size: size)
+            let width = max(baseBox.width, lowerBox?.width ?? 0, upperBox?.width ?? 0)
+            let baseX = (width - baseBox.width) / 2
+
+            var elements = baseBox.elements.map { $0.offsetBy(x: baseX, y: 0) }
+            var height = baseBox.height
+            var depth = baseBox.depth
+
+            if let upperBox {
+                let upperY = baseBox.height + upperGap + upperBox.depth
+                elements += upperBox.elements.map { $0.offsetBy(x: (width - upperBox.width) / 2, y: upperY) }
+                height = upperY + upperBox.height
+            }
+
+            if let lowerBox {
+                let lowerY = -baseBox.depth - lowerGap - lowerBox.height
+                elements += lowerBox.elements.map { $0.offsetBy(x: (width - lowerBox.width) / 2, y: lowerY) }
+                depth = abs(lowerY) + lowerBox.depth
+            }
+
+            return Box(width: width, height: height, depth: depth, elements: elements)
+        }
+    }
+}
+
+private extension Character {
+    /// An ASCII letter or digit: what runs together with a neighbour of the same kind when the two are drawn side by side.
+    var isASCIIWordCharacter: Bool {
+        isASCII && (isLetter || isNumber)
+    }
+}
+
+private extension MathTypeset.Syntax.Node {
+    /// The integrals, which TeX declares `\nolimits`.
+    var keepsScriptsBeside: Bool {
+        if case let .symbol(display, _, _) = self {
+            return display == "\u{222B}" || display == "\u{222E}"
+        }
+        return false
+    }
+
+    var isBigOperator: Bool {
+        if case let .symbol(_, _, isBigOperator) = self {
+            return isBigOperator
+        }
+        return false
+    }
+}

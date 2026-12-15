@@ -9,7 +9,7 @@ A small, dependency-free Swift package that typesets a TeX-math subset into a
 neutral, positioned layout. It parses `\frac`, `\sqrt`, scripts, accents,
 matrices, big operators, scaling and fixed delimiters, and an extended symbol
 set, then lays them out with a box-and-glue engine driven by an OpenType `MATH`
-table. The result is a backend-neutral `MathBox` that any consumer can emit to
+table. The result is a backend-neutral `MathTypeset.Layout.Box` that any consumer can emit to
 PDF, SVG, or MathML.
 
 The engine is extracted from the
@@ -38,14 +38,14 @@ shared with other projects without duplicating the layout and metrics work.
 import MathTypeset
 
 // 1. Parse a formula.
-let parsed = try MathParser().parse(#"\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}"#)
+let parsed = try MathTypeset.Syntax.Parser().parse(#"\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}"#)
 
 // 2. Build metrics from the font's OpenType MATH table.
-let table = try TrueTypeMathTableParser(bytes: mathTableBytes, numGlyphs: numGlyphs).parse()
-let metrics = MathLayoutMetrics.openType(constants: table.constants, unitsPerEm: unitsPerEm)
+let table = try MathTypeset.OpenType.Table.Parser(bytes: mathTableBytes, numGlyphs: numGlyphs).parse()
+let metrics = MathTypeset.Layout.Metrics.openType(constants: table.constants, unitsPerEm: unitsPerEm)
 
 // 3. Lay it out. `measureText` is your font measurement (see the contract).
-let layout = MathLayout(
+let layout = MathTypeset.Layout.Engine(
     font: .regular,
     color: .black,
     measureText: { run in myAdvanceWidth(of: run.text, at: run.size) },
@@ -72,10 +72,10 @@ metrics to agree:
 
 - `measureText(run)` returns the **advance width of `run.text`, set in `run.font`
   at `run.size`, in typographic points** (the same space `run.size` is in).
-- `MathLayoutMetrics.openType(constants:unitsPerEm:)` must be given the
+- `MathTypeset.Layout.Metrics.openType(constants:unitsPerEm:)` must be given the
   `unitsPerEm` of the **same font** you measure against, so the MATH constants
   (font units) normalize to the same point space your advances use.
-- The resulting `MathBox` (`width`, `height`, `depth`) and every element
+- The resulting `MathTypeset.Layout.Box` (`width`, `height`, `depth`) and every element
   coordinate are in **points at the formula's base size**. Emit at those
   coordinates directly; do not rescale.
 
@@ -83,19 +83,19 @@ If you measure with one font but pass another font's `unitsPerEm`, or measure in
 a different unit than `run.size`, advances and metrics will disagree and the
 output will drift. Measure and feed metrics from one font artifact.
 
-`baselineOffset` on a `MathRun` shifts that run vertically from the run's
-baseline (used for scripts). `MathBox.depth` is the extent below the baseline,
+`baselineOffset` on a `MathTypeset.Layout.Run` shifts that run vertically from the run's
+baseline (used for scripts). `MathTypeset.Layout.Box.depth` is the extent below the baseline,
 useful for baseline-aligning inline math.
 
 ## Public surface
 
-- `MathParser().parse(_:) -> MathParser.ParsedFormula` (`.root: MathNode`)
-- `MathNode` (the AST)
-- `MathLayout(font:color:measureText:metrics:).layout(_:size:displayStyle:) -> MathBox`
-- `MathBox`, `MathLayoutElement` (`.text(run:x:y:)` / `.rule(...)`)
-- `MathRun`, `MathFontStyle`, `MathColor`
-- `MathLayoutMetrics.openType(constants:unitsPerEm:)` and `.default`
-- `TrueTypeMathTableParser(bytes:numGlyphs:).parse() -> TrueTypeMathTable`
+- `MathTypeset.Syntax.Parser().parse(_:) -> MathTypeset.Syntax.Parser.Formula` (`.root: MathTypeset.Syntax.Node`)
+- `MathTypeset.Syntax.Node` (the AST)
+- `MathTypeset.Layout.Engine(font:color:measureText:metrics:).layout(_:size:displayStyle:) -> MathTypeset.Layout.Box`
+- `MathTypeset.Layout.Box`, `MathTypeset.Layout.Element` (`.text(run:x:y:)` / `.rule(...)`)
+- `MathTypeset.Layout.Run`, `MathTypeset.Style.Font`, `MathTypeset.Style.Color`
+- `MathTypeset.Layout.Metrics.openType(constants:unitsPerEm:)` and `.default`
+- `MathTypeset.OpenType.Table.Parser(bytes:numGlyphs:).parse() -> MathTypeset.OpenType.Table`
   (`.constants`)
 
 ## License

@@ -41,7 +41,7 @@ struct MathTortureTests {
 
     /// The command names the parser knows, read from its source: the keys of its tables and the cases of its switch.
     static func commandsOfTheParser() throws -> Set<String> {
-        let source = try String(contentsOf: root.appendingPathComponent("Sources/MathTypeset/MathParser.swift"), encoding: .utf8)
+        let source = try String(contentsOf: root.appendingPathComponent("Sources/MathTypeset/Syntax/MathTypeset.Syntax.Parser.Scanner.swift"), encoding: .utf8)
         var names: Set<String> = []
         for line in source.split(separator: "\n") {
             let code = line.trimmingCharacters(in: .whitespaces)

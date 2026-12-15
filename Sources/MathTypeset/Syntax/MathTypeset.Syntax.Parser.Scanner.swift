@@ -1,46 +1,6 @@
 import Foundation
 
-public struct MathParser {
-    public struct ParsedFormula: Equatable, Sendable {
-        public var root: MathNode
-        public var linearizedText: String
-
-        public init(root: MathNode, linearizedText: String) {
-            self.root = root
-            self.linearizedText = linearizedText
-        }
-    }
-
-    public enum ParseError: Error, Equatable, Sendable {
-        case emptyFormula
-        case duplicateScript(Character)
-        case missingScriptBody(Character)
-        case missingRequiredGroup(String)
-        case missingRightDelimiter
-        case missingDelimiter(String)
-        case unmatchedGroup
-        case unexpectedGroupClose
-        case unsupportedControlWord(String)
-        /// The formula nests deeper than ``MathParser/maximumNesting``.
-        case nestingTooDeep
-        /// `\textcolor` names a colour that is not in the table.
-        case unknownColor(String)
-    }
-
-    /// The deepest nesting of atoms the parser reads: braces, scripts, fractions, radicals, accents, delimiters and
-    /// matrices each count one level. The parser, the linearizer and the layout all recurse, so the bound keeps a
-    /// hostile formula from overflowing the stack. MEASURED in a debug build on a thread of 512 KB, the size of a
-    /// secondary thread on Apple platforms: nested matrices, the deepest frames, are laid out to 75 levels.
-    public static let maximumNesting = 50
-
-    public init() {}
-
-    public func parse(_ source: String) throws -> ParsedFormula {
-        var scanner = Scanner(source: source)
-        let root = try scanner.parse()
-        return ParsedFormula(root: root, linearizedText: MathLinearizer().linearize(root))
-    }
-
+extension MathTypeset.Syntax.Parser {
     /// Internal so that the grammar test can hold its command tables equal to `docs/grammar.md`.
     struct Scanner {
         var source: String
@@ -52,10 +12,10 @@ public struct MathParser {
             index = source.startIndex
         }
 
-        mutating func parse() throws -> MathNode {
+        mutating func parse() throws -> MathTypeset.Syntax.Node {
             let root = try parseSequence(until: nil)
             guard !root.isEmptyMathSequence else {
-                throw ParseError.emptyFormula
+                throw Failure.emptyFormula
             }
             return root
         }
@@ -63,8 +23,8 @@ public struct MathParser {
         private mutating func parseSequence(
             until terminator: Character?,
             stopAtRightDelimiter: Bool = false,
-        ) throws -> MathNode {
-            var nodes: [MathNode] = []
+        ) throws -> MathTypeset.Syntax.Node {
+            var nodes: [MathTypeset.Syntax.Node] = []
 
             while index < source.endIndex {
                 let character = source[index]
@@ -76,32 +36,32 @@ public struct MathParser {
                     return compactSequence(nodes)
                 }
                 if character == "}" {
-                    throw ParseError.unexpectedGroupClose
+                    throw Failure.unexpectedGroupClose
                 }
 
                 try nodes.append(parseAtomWithScripts())
             }
 
             if terminator != nil {
-                throw ParseError.unmatchedGroup
+                throw Failure.unmatchedGroup
             }
             if stopAtRightDelimiter {
-                throw ParseError.missingRightDelimiter
+                throw Failure.missingRightDelimiter
             }
 
             return compactSequence(nodes)
         }
 
-        private mutating func parseAtomWithScripts() throws -> MathNode {
+        private mutating func parseAtomWithScripts() throws -> MathTypeset.Syntax.Node {
             // Every way of nesting comes back through here, so this one count bounds the recursion.
-            guard depth < MathParser.maximumNesting else {
-                throw ParseError.nestingTooDeep
+            guard depth < MathTypeset.Syntax.Parser.maximumNesting else {
+                throw Failure.nestingTooDeep
             }
             depth += 1
             defer { depth -= 1 }
             var base = try parseAtom()
-            var subscriptNode: MathNode?
-            var superscriptNode: MathNode?
+            var subscriptNode: MathTypeset.Syntax.Node?
+            var superscriptNode: MathTypeset.Syntax.Node?
 
             while index < source.endIndex {
                 let marker = source[index]
@@ -113,12 +73,12 @@ public struct MathParser {
                 let script = try parseScriptBody(marker)
                 if marker == "^" {
                     guard superscriptNode == nil else {
-                        throw ParseError.duplicateScript(marker)
+                        throw Failure.duplicateScript(marker)
                     }
                     superscriptNode = script
                 } else {
                     guard subscriptNode == nil else {
-                        throw ParseError.duplicateScript(marker)
+                        throw Failure.duplicateScript(marker)
                     }
                     subscriptNode = script
                 }
@@ -130,9 +90,9 @@ public struct MathParser {
             return base
         }
 
-        private mutating func parseAtom() throws -> MathNode {
+        private mutating func parseAtom() throws -> MathTypeset.Syntax.Node {
             guard index < source.endIndex else {
-                throw ParseError.emptyFormula
+                throw Failure.emptyFormula
             }
 
             let character = source[index]
@@ -144,7 +104,7 @@ public struct MathParser {
                 return try parseControlWord()
             }
             if character == "^" || character == "_" {
-                throw ParseError.missingScriptBody(character)
+                throw Failure.missingScriptBody(character)
             }
             if character.isWhitespace {
                 return parseWhitespace()
@@ -154,14 +114,14 @@ public struct MathParser {
             return .text(String(character))
         }
 
-        private mutating func parseWhitespace() -> MathNode {
+        private mutating func parseWhitespace() -> MathTypeset.Syntax.Node {
             while index < source.endIndex, source[index].isWhitespace {
                 index = source.index(after: index)
             }
             return .text(" ")
         }
 
-        private mutating func parseControlWord() throws -> MathNode {
+        private mutating func parseControlWord() throws -> MathTypeset.Syntax.Node {
             index = source.index(after: index)
             let commandStart = index
             while index < source.endIndex, source[index].isLetter {
@@ -184,7 +144,7 @@ public struct MathParser {
             case "left":
                 return try parseDelimitedExpression()
             case "operatorname":
-                let name = try MathLinearizer().linearize(parseRequiredGroup(for: command))
+                let name = try MathTypeset.Speech.Linearizer().linearize(parseRequiredGroup(for: command))
                 return .symbol(display: name, linearized: name, isBigOperator: false)
             case "begin":
                 return try parseMatrixEnvironment()
@@ -208,11 +168,11 @@ public struct MathParser {
             case "textcolor":
                 let name = try parseRawTextGroup(for: command)
                 guard let color = Self.colors[name] else {
-                    throw ParseError.unknownColor(name)
+                    throw Failure.unknownColor(name)
                 }
                 return try .colored(color: color, body: parseRequiredGroup(for: command))
             case "right", "end", "newcommand":
-                throw ParseError.unsupportedControlWord(command)
+                throw Failure.unsupportedControlWord(command)
             default:
                 if let accent = Self.accents[command] {
                     return try .accent(
@@ -223,7 +183,7 @@ public struct MathParser {
                     )
                 }
                 guard let symbol = Self.symbols[command] else {
-                    throw ParseError.unsupportedControlWord(command)
+                    throw Failure.unsupportedControlWord(command)
                 }
                 return .symbol(
                     display: symbol.display,
@@ -233,12 +193,12 @@ public struct MathParser {
             }
         }
 
-        private mutating func parseDelimitedExpression() throws -> MathNode {
+        private mutating func parseDelimitedExpression() throws -> MathTypeset.Syntax.Node {
             skipWhitespace()
             let opening = try parseDelimiter(for: "left")
             let body = try parseSequence(until: nil, stopAtRightDelimiter: true)
             guard controlWord(at: index)?.command == "right" else {
-                throw ParseError.missingRightDelimiter
+                throw Failure.missingRightDelimiter
             }
 
             try consumeControlWord("right")
@@ -247,7 +207,7 @@ public struct MathParser {
             return compactSequence([Self.asDelimiter(opening), body, Self.asDelimiter(closing)])
         }
 
-        private mutating func parseScaledDelimiter(scale: Double) throws -> MathNode {
+        private mutating func parseScaledDelimiter(scale: Double) throws -> MathTypeset.Syntax.Node {
             skipWhitespace()
             let delimiter = try parseDelimiter(for: "big")
             if case let .text(symbol) = delimiter {
@@ -256,18 +216,18 @@ public struct MathParser {
             return delimiter
         }
 
-        private mutating func parseMatrixEnvironment() throws -> MathNode {
+        private mutating func parseMatrixEnvironment() throws -> MathTypeset.Syntax.Node {
             let name = try parseEnvironmentName()
             guard let env = Self.matrixEnvironments[name] else {
-                throw ParseError.unsupportedControlWord("begin{\(name)}")
+                throw Failure.unsupportedControlWord("begin{\(name)}")
             }
 
-            var rows: [[MathNode]] = []
-            var row: [MathNode] = []
+            var rows: [[MathTypeset.Syntax.Node]] = []
+            var row: [MathTypeset.Syntax.Node] = []
             while true {
                 try row.append(parseMatrixCell())
                 guard index < source.endIndex else {
-                    throw ParseError.unmatchedGroup
+                    throw Failure.unmatchedGroup
                 }
                 if source[index] == "&" {
                     index = source.index(after: index)
@@ -282,12 +242,12 @@ public struct MathParser {
                 if controlWord(at: index)?.command == "end" {
                     try consumeControlWord("end")
                     guard try parseEnvironmentName() == name else {
-                        throw ParseError.unmatchedGroup
+                        throw Failure.unmatchedGroup
                     }
                     rows.append(row)
                     break
                 }
-                throw ParseError.unmatchedGroup
+                throw Failure.unmatchedGroup
             }
 
             if let last = rows.last, last.count == 1, last[0].isEmptyMathSequence {
@@ -299,7 +259,7 @@ public struct MathParser {
         private mutating func parseEnvironmentName() throws -> String {
             skipWhitespace()
             guard index < source.endIndex, source[index] == "{" else {
-                throw ParseError.missingRequiredGroup("begin")
+                throw Failure.missingRequiredGroup("begin")
             }
             index = source.index(after: index)
             let start = index
@@ -307,15 +267,15 @@ public struct MathParser {
                 index = source.index(after: index)
             }
             guard index < source.endIndex else {
-                throw ParseError.unmatchedGroup
+                throw Failure.unmatchedGroup
             }
             let name = String(source[start ..< index])
             index = source.index(after: index)
             return name.trimmingCharacters(in: .whitespaces)
         }
 
-        private mutating func parseMatrixCell() throws -> MathNode {
-            var nodes: [MathNode] = []
+        private mutating func parseMatrixCell() throws -> MathTypeset.Syntax.Node {
+            var nodes: [MathTypeset.Syntax.Node] = []
             while index < source.endIndex {
                 let character = source[index]
                 if character == "&" || isRowSeparator() {
@@ -325,7 +285,7 @@ public struct MathParser {
                     break
                 }
                 if character == "}" {
-                    throw ParseError.unexpectedGroupClose
+                    throw Failure.unexpectedGroupClose
                 }
                 try nodes.append(parseAtomWithScripts())
             }
@@ -346,9 +306,9 @@ public struct MathParser {
             }
         }
 
-        private mutating func parseDelimiter(for command: String) throws -> MathNode {
+        private mutating func parseDelimiter(for command: String) throws -> MathTypeset.Syntax.Node {
             guard index < source.endIndex else {
-                throw ParseError.missingDelimiter(command)
+                throw Failure.missingDelimiter(command)
             }
 
             if source[index] == "\\" {
@@ -366,30 +326,30 @@ public struct MathParser {
                 let delimiterCommand = String(source[commandStart ..< index])
                 guard let display = Self.namedDelimiters[delimiterCommand] else {
                     index = slash
-                    throw ParseError.missingDelimiter(command)
+                    throw Failure.missingDelimiter(command)
                 }
-                return display.map(MathNode.text) ?? .sequence([])
+                return display.map(MathTypeset.Syntax.Node.text) ?? .sequence([])
             }
 
             let character = source[index]
             index = source.index(after: index)
             guard let display = Self.characterDelimiters[character] else {
-                throw ParseError.missingDelimiter(command)
+                throw Failure.missingDelimiter(command)
             }
-            return display.map(MathNode.text) ?? .sequence([])
+            return display.map(MathTypeset.Syntax.Node.text) ?? .sequence([])
         }
 
-        private mutating func parseEscapedDelimiter(for command: String) throws -> MathNode {
+        private mutating func parseEscapedDelimiter(for command: String) throws -> MathTypeset.Syntax.Node {
             guard index < source.endIndex else {
-                throw ParseError.missingDelimiter(command)
+                throw Failure.missingDelimiter(command)
             }
 
             let character = source[index]
             index = source.index(after: index)
             guard let display = Self.characterDelimiters[character] else {
-                throw ParseError.missingDelimiter(command)
+                throw Failure.missingDelimiter(command)
             }
-            return display.map(MathNode.text) ?? .sequence([])
+            return display.map(MathTypeset.Syntax.Node.text) ?? .sequence([])
         }
 
         private func controlWord(at start: String.Index) -> (command: String, end: String.Index)? {
@@ -413,15 +373,15 @@ public struct MathParser {
             guard let word = controlWord(at: index),
                   word.command == expected
             else {
-                throw ParseError.unsupportedControlWord(expected)
+                throw Failure.unsupportedControlWord(expected)
             }
 
             index = word.end
         }
 
-        private mutating func parseEscapedPunctuation() throws -> MathNode {
+        private mutating func parseEscapedPunctuation() throws -> MathTypeset.Syntax.Node {
             guard index < source.endIndex else {
-                throw ParseError.unsupportedControlWord("")
+                throw Failure.unsupportedControlWord("")
             }
 
             let character = source[index]
@@ -440,13 +400,13 @@ public struct MathParser {
             case " ": // control space, a normal interword gap
                 return .space(em: 6.0 / 18.0)
             default:
-                throw ParseError.unsupportedControlWord(String(character))
+                throw Failure.unsupportedControlWord(String(character))
             }
         }
 
-        private mutating func parseRequiredGroup(for command: String) throws -> MathNode {
+        private mutating func parseRequiredGroup(for command: String) throws -> MathTypeset.Syntax.Node {
             guard index < source.endIndex, source[index] == "{" else {
-                throw ParseError.missingRequiredGroup(command)
+                throw Failure.missingRequiredGroup(command)
             }
 
             index = source.index(after: index)
@@ -458,7 +418,7 @@ public struct MathParser {
         /// variables. The closing brace is consumed.
         private mutating func parseRawTextGroup(for command: String) throws -> String {
             guard index < source.endIndex, source[index] == "{" else {
-                throw ParseError.missingRequiredGroup(command)
+                throw Failure.missingRequiredGroup(command)
             }
             index = source.index(after: index)
             var text = ""
@@ -482,12 +442,12 @@ public struct MathParser {
                     text.append(character)
                 }
             }
-            throw ParseError.unmatchedGroup
+            throw Failure.unmatchedGroup
         }
 
-        private mutating func parseScriptBody(_ marker: Character) throws -> MathNode {
+        private mutating func parseScriptBody(_ marker: Character) throws -> MathTypeset.Syntax.Node {
             guard index < source.endIndex else {
-                throw ParseError.missingScriptBody(marker)
+                throw Failure.missingScriptBody(marker)
             }
 
             if source[index] == "{" {
@@ -499,7 +459,7 @@ public struct MathParser {
 
         /// A delimiter of `\left` and `\right` that is drawn as an angle sign is a delimiter and not a relation: the unscaled
         /// delimiter node draws the same text and is classed by its character (an opening or a closing atom).
-        private static func asDelimiter(_ node: MathNode) -> MathNode {
+        private static func asDelimiter(_ node: MathTypeset.Syntax.Node) -> MathTypeset.Syntax.Node {
             if case let .text(symbol) = node, symbol == "<" || symbol == ">" {
                 return .scaledDelimiter(symbol: symbol, scale: 1)
             }
@@ -509,14 +469,14 @@ public struct MathParser {
         /// The node of a braced group or of a `\text` group. TeX makes a group one ordinary atom whatever it holds, so `1{,}5` has no
         /// space at the comma and `{-}` is not a binary operator; the compact form of a group of one atom would lose that, so a
         /// single character or symbol that is not ordinary keeps its group as a one-element sequence (which is an ordinary atom).
-        private static func bracedAtom(_ node: MathNode) -> MathNode {
+        private static func bracedAtom(_ node: MathTypeset.Syntax.Node) -> MathTypeset.Syntax.Node {
             switch node {
             case let .text(text), let .upright(text):
-                if text.count == 1, let character = text.first, MathAtomClass.ofCharacter(character) != .ord {
+                if text.count == 1, let character = text.first, MathTypeset.Layout.AtomClass.ofCharacter(character) != .ord {
                     return .sequence([node])
                 }
             case let .symbol(display, _, isBigOperator):
-                if MathAtomClass.ofSymbol(display: display, isBigOperator: isBigOperator) != .ord {
+                if MathTypeset.Layout.AtomClass.ofSymbol(display: display, isBigOperator: isBigOperator) != .ord {
                     return .sequence([node])
                 }
             default:
@@ -525,7 +485,7 @@ public struct MathParser {
             return node
         }
 
-        private func compactSequence(_ nodes: [MathNode]) -> MathNode {
+        private func compactSequence(_ nodes: [MathTypeset.Syntax.Node]) -> MathTypeset.Syntax.Node {
             let nonEmpty = nodes.filter { !$0.isEmptyMathSequence }
             if nonEmpty.count == 1, let first = nonEmpty.first {
                 return first
@@ -551,26 +511,26 @@ public struct MathParser {
         ]
 
         /// The base colour names of the LaTeX package `xcolor`, with its values (its `green` is the pure one).
-        static let colors: [String: MathColor] = [
+        static let colors: [String: MathTypeset.Style.Color] = [
             "black": .black,
-            "white": MathColor(red: 1, green: 1, blue: 1),
-            "red": MathColor(red: 1, green: 0, blue: 0),
-            "green": MathColor(red: 0, green: 1, blue: 0),
-            "blue": MathColor(red: 0, green: 0, blue: 1),
-            "cyan": MathColor(red: 0, green: 1, blue: 1),
-            "magenta": MathColor(red: 1, green: 0, blue: 1),
-            "yellow": MathColor(red: 1, green: 1, blue: 0),
-            "gray": MathColor(red: 0.5, green: 0.5, blue: 0.5),
-            "darkgray": MathColor(red: 0.25, green: 0.25, blue: 0.25),
-            "lightgray": MathColor(red: 0.75, green: 0.75, blue: 0.75),
-            "brown": MathColor(red: 0.75, green: 0.5, blue: 0.25),
-            "lime": MathColor(red: 0.75, green: 1, blue: 0),
-            "olive": MathColor(red: 0.5, green: 0.5, blue: 0),
-            "orange": MathColor(red: 1, green: 0.5, blue: 0),
-            "pink": MathColor(red: 1, green: 0.75, blue: 0.75),
-            "purple": MathColor(red: 0.75, green: 0, blue: 0.25),
-            "teal": MathColor(red: 0, green: 0.5, blue: 0.5),
-            "violet": MathColor(red: 0.5, green: 0, blue: 0.5),
+            "white": MathTypeset.Style.Color(red: 1, green: 1, blue: 1),
+            "red": MathTypeset.Style.Color(red: 1, green: 0, blue: 0),
+            "green": MathTypeset.Style.Color(red: 0, green: 1, blue: 0),
+            "blue": MathTypeset.Style.Color(red: 0, green: 0, blue: 1),
+            "cyan": MathTypeset.Style.Color(red: 0, green: 1, blue: 1),
+            "magenta": MathTypeset.Style.Color(red: 1, green: 0, blue: 1),
+            "yellow": MathTypeset.Style.Color(red: 1, green: 1, blue: 0),
+            "gray": MathTypeset.Style.Color(red: 0.5, green: 0.5, blue: 0.5),
+            "darkgray": MathTypeset.Style.Color(red: 0.25, green: 0.25, blue: 0.25),
+            "lightgray": MathTypeset.Style.Color(red: 0.75, green: 0.75, blue: 0.75),
+            "brown": MathTypeset.Style.Color(red: 0.75, green: 0.5, blue: 0.25),
+            "lime": MathTypeset.Style.Color(red: 0.75, green: 1, blue: 0),
+            "olive": MathTypeset.Style.Color(red: 0.5, green: 0.5, blue: 0),
+            "orange": MathTypeset.Style.Color(red: 1, green: 0.5, blue: 0),
+            "pink": MathTypeset.Style.Color(red: 1, green: 0.75, blue: 0.75),
+            "purple": MathTypeset.Style.Color(red: 0.75, green: 0, blue: 0.25),
+            "teal": MathTypeset.Style.Color(red: 0, green: 0.5, blue: 0.5),
+            "violet": MathTypeset.Style.Color(red: 0.5, green: 0, blue: 0.5),
         ]
 
         static let accents: [String: (symbol: String, linearized: String, isOverline: Bool)] = [
@@ -737,7 +697,7 @@ public struct MathParser {
     }
 }
 
-private extension MathNode {
+private extension MathTypeset.Syntax.Node {
     var isEmptyMathSequence: Bool {
         if case let .sequence(children) = self {
             children.isEmpty

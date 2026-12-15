@@ -5,10 +5,10 @@ import Testing
 /// text of a row follows from the rule written next to the kind, not from a run of the code.
 @Suite("Math linearizer: hand-written text for every kind of node")
 struct MathLinearizerOracleTests {
-    static let x = MathNode.text("x")
-    static let two = MathNode.text("2")
+    static let x = MathTypeset.Syntax.Node.text("x")
+    static let two = MathTypeset.Syntax.Node.text("2")
 
-    static let rows: [(name: String, node: MathNode, expected: String)] = [
+    static let rows: [(name: String, node: MathTypeset.Syntax.Node, expected: String)] = [
         ("sequence", .sequence([x, two]), "x2"),
         ("empty sequence", .sequence([]), ""),
         ("text", x, "x"),
@@ -45,6 +45,6 @@ struct MathLinearizerOracleTests {
     @Test("every row gives its hand-written text", arguments: rows.indices)
     func row(index: Int) {
         let row = Self.rows[index]
-        #expect(MathLinearizer().linearize(row.node) == row.expected, "\(row.name)")
+        #expect(MathTypeset.Speech.Linearizer().linearize(row.node) == row.expected, "\(row.name)")
     }
 }

@@ -20,7 +20,7 @@ struct MathGrammarTests {
 
     @Test("the lists of the grammar are the tables of the parser")
     func tables() throws {
-        typealias Scanner = MathParser.Scanner
+        typealias Scanner = MathTypeset.Syntax.Parser.Scanner
         #expect(try Self.listed("symbols") == Set(Scanner.symbols.keys))
         #expect(try Self.listed("accents") == Set(Scanner.accents.keys))
         #expect(try Self.listed("colors") == Set(Scanner.colors.keys))
@@ -41,7 +41,7 @@ struct MathGrammarTests {
         formulas += try Self.listed("named-delimiters").map { "\\left\\\($0) x \\right\\\($0)" }
         for formula in formulas {
             #expect(throws: Never.self, "\(formula)") {
-                _ = try MathParser().parse(formula)
+                _ = try MathTypeset.Syntax.Parser().parse(formula)
             }
         }
     }
@@ -56,14 +56,14 @@ struct MathGrammarTests {
     )
     func productions(formula: String) {
         #expect(throws: Never.self) {
-            _ = try MathParser().parse(formula)
+            _ = try MathTypeset.Syntax.Parser().parse(formula)
         }
     }
 
     @Test(
         "what the grammar refuses is refused",
         arguments: [
-            ("", MathParser.ParseError.emptyFormula),
+            ("", MathTypeset.Syntax.Parser.Failure.emptyFormula),
             ("x^1^2", .duplicateScript("^")),
             ("x^", .missingScriptBody("^")),
             ("\\sqrt[3]{x}", .missingRequiredGroup("sqrt")),
@@ -83,10 +83,10 @@ struct MathGrammarTests {
     )
     func refused(
         formula: String,
-        error: MathParser.ParseError,
+        error: MathTypeset.Syntax.Parser.Failure,
     ) {
         #expect(throws: error) {
-            _ = try MathParser().parse(formula)
+            _ = try MathTypeset.Syntax.Parser().parse(formula)
         }
     }
 
@@ -99,8 +99,8 @@ struct MathGrammarTests {
         ],
     )
     func unsupported(name: String) {
-        #expect(throws: MathParser.ParseError.unsupportedControlWord(name)) {
-            _ = try MathParser().parse("\\\(name)")
+        #expect(throws: MathTypeset.Syntax.Parser.Failure.unsupportedControlWord(name)) {
+            _ = try MathTypeset.Syntax.Parser().parse("\\\(name)")
         }
     }
 }

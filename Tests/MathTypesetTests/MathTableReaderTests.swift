@@ -28,8 +28,8 @@ struct MathTableReaderTests {
         "radicalKernBeforeDegree", "radicalKernAfterDegree",
     ]
 
-    private func parsed(_ bytes: [UInt8] = MathTableFixture.valid()) throws -> TrueTypeMathTable {
-        try TrueTypeMathTableParser(bytes: bytes, numGlyphs: MathTableFixture.numGlyphs).parse()
+    private func parsed(_ bytes: [UInt8] = MathTableFixture.valid()) throws -> MathTypeset.OpenType.Table {
+        try MathTypeset.OpenType.Table.Parser(bytes: bytes, numGlyphs: MathTableFixture.numGlyphs).parse()
     }
 
     @Test("the layout of the fixture is the size of the OpenType structures: 8 + 51 records of 4 + 2 = 214, and the table 324")
@@ -42,13 +42,13 @@ struct MathTableReaderTests {
 
     @Test("the enumeration of constants is the order of the specification, name by name")
     func constantOrder() {
-        #expect(TrueTypeMathTable.Constants.ValueName.allCases.map(\.rawValue) == Self.specOrder)
+        #expect(MathTypeset.OpenType.Table.Constants.ValueName.allCases.map(\.rawValue) == Self.specOrder)
     }
 
     @Test("every constant is the value its place decides in the closed form")
     func everyConstantIsItsClosedForm() throws {
         let table = try parsed()
-        for (index, name) in TrueTypeMathTable.Constants.ValueName.allCases.enumerated() {
+        for (index, name) in MathTypeset.OpenType.Table.Constants.ValueName.allCases.enumerated() {
             let record = try #require(table.constants.value(name), "constant \(name.rawValue) is missing")
             #expect(record.value == MathTableFixture.constantValue(index: index), "constant \(name.rawValue), place \(index)")
             #expect(record.deviceOffset == 0, "constant \(name.rawValue) has no device table")
@@ -60,7 +60,7 @@ struct MathTableReaderTests {
     func everyConstantIsTheIndependentRead() throws {
         let bytes = MathTableFixture.valid()
         let table = try parsed(bytes)
-        for (index, name) in TrueTypeMathTable.Constants.ValueName.allCases.enumerated() {
+        for (index, name) in MathTypeset.OpenType.Table.Constants.ValueName.allCases.enumerated() {
             let offset = MathTableFixture.constantValueOffset(index: index)
             let independent = Int16(bitPattern: UInt16(bytes[offset]) << 8 | UInt16(bytes[offset + 1]))
             #expect(table.constants.value(name)?.value == independent, "constant \(name.rawValue) at byte \(offset)")
@@ -129,7 +129,7 @@ struct MathTableReaderTests {
         }
         let table = try parsed(bytes)
         var disagreements = 0
-        for (index, name) in TrueTypeMathTable.Constants.ValueName.allCases.enumerated()
+        for (index, name) in MathTypeset.OpenType.Table.Constants.ValueName.allCases.enumerated()
             where table.constants.value(name)?.value != MathTableFixture.constantValue(index: index)
         {
             disagreements += 1

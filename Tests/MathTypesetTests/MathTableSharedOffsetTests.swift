@@ -42,8 +42,8 @@ struct MathTableSharedOffsetTests {
         return Fixture.setting(valid, at: Fixture.glyphInfoStart + 6, to: offset) + words(table)
     }
 
-    static func parse(_ bytes: [UInt8]) throws -> TrueTypeMathTable {
-        try TrueTypeMathTableParser(bytes: bytes, numGlyphs: Fixture.numGlyphs).parse()
+    static func parse(_ bytes: [UInt8]) throws -> MathTypeset.OpenType.Table {
+        try MathTypeset.OpenType.Table.Parser(bytes: bytes, numGlyphs: Fixture.numGlyphs).parse()
     }
 
     @Test("a hundred glyphs that name one construction are read, and each gets all its variants")
@@ -60,14 +60,14 @@ struct MathTableSharedOffsetTests {
     @Test("thirty thousand glyphs on one large construction end inside a minute", .timeLimit(.minutes(1)))
     func largestShared() throws {
         let bytes = Self.variants(glyphs: 30000, count: 16000, step: 0)
-        let table = try TrueTypeMathTableParser(bytes: bytes, numGlyphs: 65535).parse()
+        let table = try MathTypeset.OpenType.Table.Parser(bytes: bytes, numGlyphs: 65535).parse()
         #expect(table.variants.verticalConstructions.count == 30000)
         #expect(table.variants.verticalConstructions.last?.variants.count == 16000)
     }
 
     @Test("a hundred overlapping constructions are refused by name, not read out")
     func overlappingConstructions() {
-        let expected = TrueTypeFontError.malformedTable(tag: "MATH", reason: "constructions and kern tables overlap")
+        let expected = MathTypeset.OpenType.Failure.malformedTable(tag: "MATH", reason: "constructions and kern tables overlap")
         #expect(throws: expected) { try Self.parse(Self.variants(glyphs: 100, count: 1000, step: 4)) }
     }
 
@@ -84,7 +84,7 @@ struct MathTableSharedOffsetTests {
 
     @Test("kern heights that do not increase are refused")
     func kernHeights() {
-        let expected = TrueTypeFontError.malformedTable(
+        let expected = MathTypeset.OpenType.Failure.malformedTable(
             tag: "MATH",
             reason: "topRightMathKern correction heights must be strictly increasing",
         )

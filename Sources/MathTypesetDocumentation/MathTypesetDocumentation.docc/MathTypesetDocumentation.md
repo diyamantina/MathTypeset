@@ -12,7 +12,7 @@ neutral, positioned layout.
 MathTypeset parses `\frac`, `\sqrt`, scripts, accents, matrices, big operators,
 scaling and fixed delimiters, and an extended symbol set, then lays them out
 with a box-and-glue engine driven by an OpenType `MATH` table. The result is a
-backend-neutral `MathBox` that any consumer can emit to PDF, SVG, or MathML.
+backend-neutral `MathTypeset.Layout.Box` that any consumer can emit to PDF, SVG, or MathML.
 
 The engine is extracted from the
 [MarkdownPDF](https://codeberg.org/MarkdownPdfHQ/MarkdownPDF) renderer so it
@@ -30,24 +30,24 @@ work.
 
 A formula travels four stages, described in <doc:Design>:
 
-1. **Parse**: `MathParser` turns a TeX-math string into a `MathNode` tree and
+1. **Parse**: `MathTypeset.Syntax.Parser` turns a TeX-math string into a `MathTypeset.Syntax.Node` tree and
    a linearized ASCII reading for accessibility.
-2. **Metrics**: `TrueTypeMathTableParser` reads the font's OpenType `MATH`
-   table; `MathLayoutMetrics.openType(constants:unitsPerEm:)` normalizes its
+2. **Metrics**: `MathTypeset.OpenType.Table.Parser` reads the font's OpenType `MATH`
+   table; `MathTypeset.Layout.Metrics.openType(constants:unitsPerEm:)` normalizes its
    constants into point space.
-3. **Layout**: `MathLayout` positions every run, rule, and stroke with a
-   box-and-glue pass, returning a `MathBox`.
-4. **Emit**: the consumer walks `MathBox.elements` and draws each `.text`,
+3. **Layout**: `MathTypeset.Layout.Engine` positions every run, rule, and stroke with a
+   box-and-glue pass, returning a `MathTypeset.Layout.Box`.
+4. **Emit**: the consumer walks `MathTypeset.Layout.Box.elements` and draws each `.text`,
    `.rule`, and `.line` element in its own backend.
 
 ## Public surface
 
-- `MathParser().parse(_:)` returning a parsed formula with its `MathNode` root
-- `MathLayout(font:color:measureText:metrics:).layout(_:size:displayStyle:)`
-- `MathBox`, `MathLayoutElement`, `MathRun`, `MathFontStyle`, `MathColor`
-- `MathLayoutMetrics.openType(constants:unitsPerEm:)` and `.default`
-- `TrueTypeMathTableParser(bytes:numGlyphs:).parse()` returning a
-  `TrueTypeMathTable`
+- `MathTypeset.Syntax.Parser().parse(_:)` returning a parsed formula with its `MathTypeset.Syntax.Node` root
+- `MathTypeset.Layout.Engine(font:color:measureText:metrics:).layout(_:size:displayStyle:)`
+- `MathTypeset.Layout.Box`, `MathTypeset.Layout.Element`, `MathTypeset.Layout.Run`, `MathTypeset.Style.Font`, `MathTypeset.Style.Color`
+- `MathTypeset.Layout.Metrics.openType(constants:unitsPerEm:)` and `.default`
+- `MathTypeset.OpenType.Table.Parser(bytes:numGlyphs:).parse()` returning a
+  `MathTypeset.OpenType.Table`
 
 ## Topics
 

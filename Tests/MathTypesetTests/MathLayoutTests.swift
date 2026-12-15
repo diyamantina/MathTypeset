@@ -27,7 +27,7 @@ struct MathLayoutTests {
     @Test("With the ink table an accent's ink stands just above its letter, lower over a small letter")
     func accentInkSitsOnTheLetter() throws {
         var layout = makeLayout()
-        layout.accentInk = MathLayout.latinModernAccentInk
+        layout.accentInk = MathTypeset.Layout.Engine.latinModernAccentInk
         let size = 10.0
 
         for (letter, top) in [("x", 4.5), ("H", 7.2)] {
@@ -38,7 +38,7 @@ struct MathLayoutTests {
                     displayStyle: false,
                 )
                 let mark = try #require(box.textElement(containing: symbol))
-                let ink = try #require(MathLayout.latinModernAccentInk[symbol])
+                let ink = try #require(MathTypeset.Layout.Engine.latinModernAccentInk[symbol])
                 // The ink starts 0.08 em above the top of the letter, and the box ends at the top of the ink.
                 #expect(abs(mark.y + ink.lowerBound * size * 0.9 - (top + 0.8)) < 0.0001, "\(symbol) \(letter)")
                 #expect(abs(box.height - max(7.2, mark.y + ink.upperBound * size * 0.9)) < 0.0001, "\(symbol) \(letter)")
@@ -50,8 +50,8 @@ struct MathLayoutTests {
     func accentInkIsOptional() throws {
         let plain = makeLayout()
         var measured = plain
-        measured.accentInk = MathLayout.latinModernAccentInk
-        let hat = MathNode.accent(symbol: "^", linearized: "hat", isOverline: false, base: .text("x"))
+        measured.accentInk = MathTypeset.Layout.Engine.latinModernAccentInk
+        let hat = MathTypeset.Syntax.Node.accent(symbol: "^", linearized: "hat", isOverline: false, base: .text("x"))
 
         let before = try plain.layout(hat, size: 10, displayStyle: false)
         let after = try measured.layout(hat, size: 10, displayStyle: false)
@@ -217,7 +217,7 @@ struct MathLayoutTests {
 
     @Test("OpenType metrics influence radical and display limit spacing")
     func openTypeMetricsInfluenceRadicalAndDisplayLimitSpacing() throws {
-        let metrics = MathLayoutMetrics.openType(constants: mathConstants(), unitsPerEm: 1000)
+        let metrics = MathTypeset.Layout.Metrics.openType(constants: mathConstants(), unitsPerEm: 1000)
         let radical = try makeLayout(metrics: metrics).layout(
             .radical(radicand: .text("x")),
             size: 10,
@@ -249,12 +249,12 @@ struct MathLayoutTests {
 
     @Test("Symbol style picks Unicode glyphs or the ASCII fallback")
     func symbolStylePicksGlyphsOrFallback() throws {
-        let measure: @Sendable (MathRun) -> Double = { Double($0.text.count) * $0.size * 0.6 }
+        let measure: @Sendable (MathTypeset.Layout.Run) -> Double = { Double($0.text.count) * $0.size * 0.6 }
 
-        let sum = try MathParser().parse(#"\sum"#).root
-        let unicodeSum = try MathLayout(font: .regular, color: .black, measureText: measure, symbolStyle: .unicode)
+        let sum = try MathTypeset.Syntax.Parser().parse(#"\sum"#).root
+        let unicodeSum = try MathTypeset.Layout.Engine(font: .regular, color: .black, measureText: measure, symbolStyle: .unicode)
             .layout(sum, size: 10, displayStyle: true)
-        let asciiSum = try MathLayout(font: .regular, color: .black, measureText: measure, symbolStyle: .asciiFallback)
+        let asciiSum = try MathTypeset.Layout.Engine(font: .regular, color: .black, measureText: measure, symbolStyle: .asciiFallback)
             .layout(sum, size: 10, displayStyle: true)
         #expect(unicodeSum.textElement(containing: "\u{2211}") != nil)
         #expect(asciiSum.textElement(containing: "sum") != nil)
@@ -262,15 +262,15 @@ struct MathLayoutTests {
 
     @Test("unicodeWhereCovered picks per symbol from the coverage closure")
     func unicodeWhereCoveredPicksPerSymbol() throws {
-        let measure: @Sendable (MathRun) -> Double = { Double($0.text.count) * $0.size * 0.6 }
+        let measure: @Sendable (MathTypeset.Layout.Run) -> Double = { Double($0.text.count) * $0.size * 0.6 }
 
         // A font that covers the summation glyph but not the integral glyph.
         let covers: (String) -> Bool = { $0 == "\u{2211}" }
 
-        let sum = try MathParser().parse(#"\sum"#).root
-        let integral = try MathParser().parse(#"\int"#).root
+        let sum = try MathTypeset.Syntax.Parser().parse(#"\sum"#).root
+        let integral = try MathTypeset.Syntax.Parser().parse(#"\int"#).root
 
-        let layout = MathLayout(
+        let layout = MathTypeset.Layout.Engine(
             font: .regular,
             color: .black,
             measureText: measure,
@@ -288,10 +288,10 @@ struct MathLayoutTests {
 
     @Test("Spacing commands advance the cursor by an em multiple")
     func spacingCommandsAdvanceByEmMultiple() throws {
-        let measure: @Sendable (MathRun) -> Double = { Double($0.text.count) * $0.size * 0.6 }
+        let measure: @Sendable (MathTypeset.Layout.Run) -> Double = { Double($0.text.count) * $0.size * 0.6 }
         func width(_ source: String) throws -> Double {
-            let node = try MathParser().parse(source).root
-            return try MathLayout(font: .regular, color: .black, measureText: measure)
+            let node = try MathTypeset.Syntax.Parser().parse(source).root
+            return try MathTypeset.Layout.Engine(font: .regular, color: .black, measureText: measure)
                 .layout(node, size: 10, displayStyle: true).width
         }
 
@@ -314,9 +314,9 @@ struct MathLayoutTests {
 
     @Test("Radical sign is two strokes that scale with the radicand")
     func radicalSignScalesWithStrokes() throws {
-        let measure: @Sendable (MathRun) -> Double = { Double($0.text.count) * $0.size * 0.6 }
-        func sign(_ radicand: MathNode) throws -> (count: Int, top: Double) {
-            let box = try MathLayout(font: .regular, color: .black, measureText: measure)
+        let measure: @Sendable (MathTypeset.Layout.Run) -> Double = { Double($0.text.count) * $0.size * 0.6 }
+        func sign(_ radicand: MathTypeset.Syntax.Node) throws -> (count: Int, top: Double) {
+            let box = try MathTypeset.Layout.Engine(font: .regular, color: .black, measureText: measure)
                 .layout(.radical(radicand: radicand), size: 10, displayStyle: true)
             var count = 0
             var top = 0.0
@@ -337,8 +337,8 @@ struct MathLayoutTests {
         #expect(tall.top > short.top)
     }
 
-    private func makeLayout(metrics: MathLayoutMetrics = .default) -> MathLayout {
-        MathLayout(
+    private func makeLayout(metrics: MathTypeset.Layout.Metrics = .default) -> MathTypeset.Layout.Engine {
+        MathTypeset.Layout.Engine(
             font: .regular,
             color: .black,
             measureText: { run in Double(run.text.count) * run.size * 0.6 },
@@ -346,8 +346,8 @@ struct MathLayoutTests {
         )
     }
 
-    private func mathConstants() -> TrueTypeMathTable.Constants {
-        var values: [TrueTypeMathTable.Constants.ValueName: TrueTypeMathTable.MathValueRecord] = [:]
+    private func mathConstants() -> MathTypeset.OpenType.Table.Constants {
+        var values: [MathTypeset.OpenType.Table.Constants.ValueName: MathTypeset.OpenType.Table.ValueRecord] = [:]
         values[.axisHeight] = value(150)
         values[.fractionRuleThickness] = value(100)
         values[.fractionNumeratorGapMin] = value(210)
@@ -364,7 +364,7 @@ struct MathLayoutTests {
         values[.upperLimitGapMin] = value(260)
         values[.lowerLimitGapMin] = value(300)
 
-        return TrueTypeMathTable.Constants(
+        return MathTypeset.OpenType.Table.Constants(
             scriptPercentScaleDown: 80,
             scriptScriptPercentScaleDown: 60,
             delimitedSubFormulaMinHeight: 0,
@@ -374,14 +374,14 @@ struct MathLayoutTests {
         )
     }
 
-    private func value(_ value: Int16) -> TrueTypeMathTable.MathValueRecord {
-        TrueTypeMathTable.MathValueRecord(value: value, deviceOffset: 0)
+    private func value(_ value: Int16) -> MathTypeset.OpenType.Table.ValueRecord {
+        MathTypeset.OpenType.Table.ValueRecord(value: value, deviceOffset: 0)
     }
 }
 
-private extension MathBox {
+private extension MathTypeset.Layout.Box {
     typealias RuleElement = (x: Double, y: Double, width: Double, height: Double)
-    typealias TextElement = (run: MathRun, x: Double, y: Double)
+    typealias TextElement = (run: MathTypeset.Layout.Run, x: Double, y: Double)
 
     static let italics = [
         "a": "\u{1D44E}", "b": "\u{1D44F}", "c": "\u{1D450}", "i": "\u{1D456}", "n": "\u{1D45B}", "x": "\u{1D465}",

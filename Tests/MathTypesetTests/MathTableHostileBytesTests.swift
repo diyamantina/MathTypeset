@@ -145,16 +145,16 @@ struct MathTableHostileBytesTests {
 
     @Test("each hostile case gives its exact error", arguments: cases)
     func exactError(_ item: Case) {
-        let parser = TrueTypeMathTableParser(bytes: item.bytes, numGlyphs: Fixture.numGlyphs)
+        let parser = MathTypeset.OpenType.Table.Parser(bytes: item.bytes, numGlyphs: Fixture.numGlyphs)
         switch item.expected {
         case .accepted:
             #expect(throws: Never.self) { try parser.parse() }
         case let .truncated(offset, needed):
             #expect(
-                throws: TrueTypeFontError.truncated(table: "MATH", offset: offset, needed: needed, tableLength: item.bytes.count),
+                throws: MathTypeset.OpenType.Failure.truncated(table: "MATH", offset: offset, needed: needed, tableLength: item.bytes.count),
             ) { try parser.parse() }
         case let .malformed(reason):
-            #expect(throws: TrueTypeFontError.malformedTable(tag: "MATH", reason: reason)) { try parser.parse() }
+            #expect(throws: MathTypeset.OpenType.Failure.malformedTable(tag: "MATH", reason: reason)) { try parser.parse() }
         }
     }
 
@@ -186,14 +186,14 @@ struct MathTableHostileBytesTests {
         // equal the number of glyphs so far, so after two ranges of the maximal width (0 to 65534, with numGlyphs 65535) the
         // next start index, 131070, cannot be written. The most a hostile table can ask for is 131070 glyph ids: 256 KB.
         let two = Self.withExtendedShapeRanges([(0, 65534, 0), (0, 65534, 65535)])
-        let table = try TrueTypeMathTableParser(bytes: two, numGlyphs: 65535).parse()
+        let table = try MathTypeset.OpenType.Table.Parser(bytes: two, numGlyphs: 65535).parse()
         #expect(table.glyphInfo.extendedShapeGlyphIDs.count == 131_070)
         #expect(table.glyphInfo.extendedShapeGlyphIDs.first == 0)
         #expect(table.glyphInfo.extendedShapeGlyphIDs.last == 65534)
 
         let three = Self.withExtendedShapeRanges([(0, 65534, 0), (0, 65534, 65535), (0, 65534, 65535)])
-        #expect(throws: TrueTypeFontError.malformedTable(tag: "MATH", reason: "coverage range start index is not contiguous")) {
-            try TrueTypeMathTableParser(bytes: three, numGlyphs: 65535).parse()
+        #expect(throws: MathTypeset.OpenType.Failure.malformedTable(tag: "MATH", reason: "coverage range start index is not contiguous")) {
+            try MathTypeset.OpenType.Table.Parser(bytes: three, numGlyphs: 65535).parse()
         }
     }
 
@@ -201,21 +201,21 @@ struct MathTableHostileBytesTests {
     func rangeCountPastTheEnd() {
         var bytes = Self.withExtendedShapeRanges([(0, 1, 0), (2, 3, 2), (4, 5, 4)])
         bytes = Fixture.setting(bytes, at: Fixture.extendedShapeStart + 2, to: 0xFFFF)
-        let expected = TrueTypeFontError.truncated(
+        let expected = MathTypeset.OpenType.Failure.truncated(
             table: "MATH",
             offset: Fixture.extendedShapeStart + 4,
             needed: 0xFFFF * 6,
             tableLength: bytes.count,
         )
         #expect(throws: expected) {
-            try TrueTypeMathTableParser(bytes: bytes, numGlyphs: Fixture.numGlyphs).parse()
+            try MathTypeset.OpenType.Table.Parser(bytes: bytes, numGlyphs: Fixture.numGlyphs).parse()
         }
     }
 
     @Test("the valid table is accepted: the faults above are the only reason a case fails")
     func validIsAccepted() {
         #expect(throws: Never.self) {
-            try TrueTypeMathTableParser(bytes: Fixture.valid(), numGlyphs: Fixture.numGlyphs).parse()
+            try MathTypeset.OpenType.Table.Parser(bytes: Fixture.valid(), numGlyphs: Fixture.numGlyphs).parse()
         }
     }
 
@@ -223,11 +223,11 @@ struct MathTableHostileBytesTests {
     func everyTruncation() {
         let valid = Fixture.valid()
         for length in 0 ..< valid.count {
-            let parser = TrueTypeMathTableParser(bytes: Array(valid[0 ..< length]), numGlyphs: Fixture.numGlyphs)
+            let parser = MathTypeset.OpenType.Table.Parser(bytes: Array(valid[0 ..< length]), numGlyphs: Fixture.numGlyphs)
             do {
                 _ = try parser.parse()
                 Issue.record("a table cut at \(length) of \(valid.count) bytes was accepted")
-            } catch is TrueTypeFontError {
+            } catch is MathTypeset.OpenType.Failure {
                 // The named error: the case holds.
             } catch {
                 Issue.record("a table cut at \(length) bytes gave an error of another kind: \(error)")
@@ -242,10 +242,10 @@ struct MathTableHostileBytesTests {
             for index in 0 ..< valid.count {
                 var bytes = valid
                 bytes[index] = replacement
-                let parser = TrueTypeMathTableParser(bytes: bytes, numGlyphs: Fixture.numGlyphs)
+                let parser = MathTypeset.OpenType.Table.Parser(bytes: bytes, numGlyphs: Fixture.numGlyphs)
                 do {
                     _ = try parser.parse()
-                } catch is TrueTypeFontError {
+                } catch is MathTypeset.OpenType.Failure {
                     // Rejected with a named error: the case holds.
                 } catch {
                     Issue.record("byte \(index) set to \(replacement) gave an error of another kind: \(error)")
