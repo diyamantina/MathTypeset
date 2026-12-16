@@ -13,3 +13,9 @@ A look listed here was judged on a printed page. It is changed only after the ow
 ## Why the version beside the sign looked wrong
 
 DERIVED (`layoutScripts` and `superscriptShiftUp`, `subscriptShiftDown` in `MathTypeset.Layout.Metrics`): with a font's MATH table the shifts are constants of the text size, whatever the height of the base. Beside a tall sign both limits therefore stand near its middle. Any future layout that sets scripts beside a tall base has to place them by the height of that base.
+
+## The bar of a root reaches the end of its content, and words keep the size of the text (2026-12-16)
+
+- DOCUMENTED (the two issues of 2026-12-16 on the bar of a root and on `\lim`): one page of eight formulas was printed with `01b9451` and with `5eb06dd`. The owner said of the second: "looking good now".
+- MEASURED (`MathRadicalBarTests`): the bar starts where the sign ends and ends at the right edge of the box, in both styles, for a letter, a sum, a fraction, a nested root and an empty root.
+- MEASURED (`MathWordOperatorSizeTests`): in display style `\lim`, `\max`, `\min`, `\sup` and `\inf` with a limit are drawn at the size of the text, and the signs (`\sum`, `\int` and the others) at the display size.

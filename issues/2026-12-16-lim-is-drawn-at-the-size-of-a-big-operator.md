@@ -1,6 +1,6 @@
 ---
 title: "In display style lim is drawn as large as a sum sign"
-state: open
+state: closed
 labels: ["before-1.0", "bug"]
 created: 2026-12-16
 updated: 2026-12-16
@@ -29,3 +29,11 @@ keep the display size. The change is shown to the owner on a page before a relea
 
 The reference is the size of the run: equal to the size of the formula for a word, and `displayOperatorSize` for a sign.
 Planted fault: today's layout fails it for every word that has limits.
+
+## Comments
+
+### 2026-12-16
+
+Done in `5eb06dd`, for `\lim`, `\max`, `\min`, `\sup` and `\inf`. `MathWordOperatorSizeTests` holds it; before the repair it
+failed for the five words and for no sign. The owner saw old and new on one page, and said of the new one: "looking good
+now".
