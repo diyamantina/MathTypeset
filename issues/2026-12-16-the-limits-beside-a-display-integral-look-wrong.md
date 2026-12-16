@@ -39,3 +39,7 @@ The reference is the layout before `1e44d96`: the same coordinates for the same 
 Done. `MathIntegralLimitsTests` holds the look by coordinates, and the lines of `Tests/Torture/expected.txt` that `1e44d96`
 changed are back to what they were. This overturns
 `2026-12-13-integrals-in-display-style-get-limits-above-and-below.md`.
+
+The owner on the second page, the formula fixture of MarkdownPDF in its `1e44d96` form: "not good". The only formula that
+differed there was the integral. Printed again with `01b9451`, pages 1 to 3 equal the old pages pixel for pixel, and page
+4 differs only at the formula with `\textcolor` and `\boxed`, which was drawn as its source before.
