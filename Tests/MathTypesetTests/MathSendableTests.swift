@@ -40,6 +40,11 @@ struct MathSendableTests {
         MathTypeset.OpenType.Table.GlyphVariant.self,
         MathTypeset.OpenType.Table.GlyphAssembly.self,
         MathTypeset.OpenType.Table.GlyphPart.self,
+        MathTypeset.OpenType.Outlines.self,
+        MathTypeset.OpenType.Outline.self,
+        MathTypeset.OpenType.Outline.Element.self,
+        MathTypeset.OpenType.Outline.Point.self,
+        MathTypeset.OpenType.Outline.Bounds.self,
     ]
 
     /// The rows of the table under the heading "Sendable": the type's name and its decision.

@@ -5,6 +5,7 @@ Every claim carries one of four marks: MEASURED (read in a run, with the test or
 ## Index
 
 - [approved-looks.md](approved-looks.md): the looks the owner chose on a printed page, with the test that holds each; read it before changing how a formula looks.
+- [glyph-outlines.md](glyph-outlines.md): how the outlines of a font are read, and which fonts are not.
 - [math-delimiters.md](math-delimiters.md): how tall the brackets of `\left` and `\right` are, and where a script of a tall base stands.
 - [math-styles.md](math-styles.md): the size and the cramped form of each part of a formula, the sections of `tex.web` it follows, and what is chosen here.
 - [math-glyphs.md](math-glyphs.md): which typed characters are drawn italic or as another sign, the authority in `plain.tex`, and what is not done.

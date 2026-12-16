@@ -100,6 +100,11 @@ Decided on 2026-12-16. A type whose stored properties are plain values is `Senda
 | `MathTypeset.OpenType.Table.GlyphVariant` | yes |
 | `MathTypeset.OpenType.Table.GlyphAssembly` | yes |
 | `MathTypeset.OpenType.Table.GlyphPart` | yes |
+| `MathTypeset.OpenType.Outlines` | yes |
+| `MathTypeset.OpenType.Outline` | yes |
+| `MathTypeset.OpenType.Outline.Element` | yes |
+| `MathTypeset.OpenType.Outline.Point` | yes |
+| `MathTypeset.OpenType.Outline.Bounds` | yes |
 
 Why the engine is not, on purpose:
 
