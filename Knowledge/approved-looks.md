@@ -25,4 +25,10 @@ DERIVED (`layoutScripts` and `superscriptShiftUp`, `subscriptShiftDown` in `Math
 - DOCUMENTED: one page of eleven formulas and a line of inline ones was printed with `78cf966` and with `f919578`. Asked whether the new layout is good, the owner answered "yes".
 - MEASURED (`MathStyleCascadeTests`, `MathStyleTableTests`): the parts of a displayed fraction are as large as the text, those of a fraction in a line are scripts, a root keeps the size of its content, scripts have two sizes, and superscripts stand lower in a cramped style.
 - MEASURED (`MathTortureTests`): four of the 51 torture formulas changed with it, each with a fraction, a root or nested scripts. The limits of the integrals, the bar of a root and the words kept their approved look.
-- Not part of the approval: the brackets around a tall fraction, which do not grow yet, and the web pages, which were not looked at.
+- Not part of the approval: the brackets around a tall fraction, which did not grow then (see the next entry), and the web pages, which were not looked at.
+
+## Tall brackets are drawn with the forms of the font (2026-12-16)
+
+- DOCUMENTED: one page of seven formulas and a line of inline ones was printed with `e089b5b` and with `01c79f1`. Asked "May the tall brackets look like sheet 2?", the owner answered: "very nice".
+- MEASURED (`MathDelimiterSizeTests`, `MathStretchTests`, `MathGlyphBracketTests`): the brackets of `\left` and `\right` grow with their content by the rule of TeX; they, the fences of a matrix and `\big` to `\Bigg` take the tall forms of the font and stand centred on the axis; the limits of a tall bar stand at its ends.
+- The question named the printed pages, the web pages and the playground. The sheet that was seen is the printed one.
