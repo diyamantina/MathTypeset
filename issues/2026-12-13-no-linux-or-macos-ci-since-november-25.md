@@ -21,4 +21,4 @@ macOS jobs of the current main of each repository have run, with their results r
 noticed within a day.
 
 2026-12-16: the Linux, macOS and documentation jobs of `cdbc1e4` and `78cf966` were waiting for a runner or cancelled, read
-from the host's list at about 22:30. No Linux result exists for them. The style job runs and fails.
+from the host's list between 21:55 and 22:08. No Linux result exists for them. The style job runs and fails.
