@@ -12,3 +12,10 @@ On the branch `feat/growing-brackets`, not yet seen by the owner.
 
 - The box of a character is a line high, not as high as its ink. TeX measures the ink. So content no taller than a line keeps ordinary brackets, and a script is placed by the height of its base only when the base is taller than a line.
 - The shortfall and the room of a missing side grow with the size of the text, where TeX has fixed points.
+
+## The font's own tall forms
+
+- DOCUMENTED (OpenType specification, "MathVariants table"): the smallest ready form that is tall enough, then an assembly whose extenders are all repeated equally often. Neighbours overlap by at least `minConnectorOverlap` and at most by the shorter of their two connectors.
+- MEASURED: `MathStretchTests`, worked out by hand. Nothing draws these forms yet.
+- The table gives the height of a form, not where its top and bottom lie. To centre it on the axis the outline of the glyph has to be read.
+- Chosen here: an assembly stops at 256 pieces, so that a font whose extender hardly grows the bracket cannot keep the layout busy. The tallest ready form is used then.
