@@ -4,6 +4,7 @@ Every claim carries one of four marks: MEASURED (read in a run, with the test or
 
 ## Index
 
+- [approved-looks.md](approved-looks.md): the looks the owner chose on a printed page, with the test that holds each; read it before changing how a formula looks.
 - [math-glyphs.md](math-glyphs.md): which typed characters are drawn italic or as another sign, the authority in `plain.tex`, and what is not done.
 
 - [math-spacing.md](math-spacing.md): the space between math atoms: `tex.web` is the authority of the table, KaTeX differs in one cell, the rules for groups, operator names and typed spaces, and the named limits.
