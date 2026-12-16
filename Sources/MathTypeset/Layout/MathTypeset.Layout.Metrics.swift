@@ -99,16 +99,45 @@ public extension MathTypeset.Layout {
             return size * Double(constants.scriptPercentScaleDown) / 100
         }
 
+        /// How tall a bracket has to be for content that reaches `distance` from the axis (`tex.web`, section 762), with the
+        /// `\delimiterfactor` of 901 and the `\delimitershortfall` of 5 pt at 10 pt of `plain.tex`.
+        func delimiterSize(covering distance: Double, size: Double) -> Double {
+            max(distance * 901 / 500, distance * 2 - size * 0.5)
+        }
+
+        /// The middle of an ordinary bracket above its baseline: it is as tall as its size, three quarters of it above.
+        func delimiterMiddle(size: Double) -> Double {
+            size / 4
+        }
+
+        /// The room a missing bracket takes: `\nulldelimiterspace` of `plain.tex`, 1.2 pt at 10 pt.
+        func nullDelimiterSpace(size: Double) -> Double {
+            size * 0.12
+        }
+
         func spaceAfterScript(size: Double) -> Double {
             scaledConstant(.spaceAfterScript, size: size) ?? size * 0.08
         }
 
         func superscriptShiftUp(size: Double, baseBox: Box, isCramped: Bool) -> Double {
-            scaledConstant(isCramped ? .superscriptShiftUpCramped : .superscriptShiftUp, size: size) ?? baseBox.height * 0.58
+            guard let shift = scaledConstant(isCramped ? .superscriptShiftUpCramped : .superscriptShiftUp, size: size) else {
+                return baseBox.height * 0.58
+            }
+            // On a base taller than a line the script stands near its top (`tex.web`, sections 756 and 758).
+            guard baseBox.height > textHeight(size: size) else {
+                return shift
+            }
+            return max(shift, baseBox.height - (scaledConstant(.superscriptBaselineDropMax, size: size) ?? 0))
         }
 
         func subscriptShiftDown(size: Double, baseBox: Box, scriptSize: Double) -> Double {
-            scaledConstant(.subscriptShiftDown, size: size) ?? baseBox.depth + scriptSize * 0.28
+            guard let shift = scaledConstant(.subscriptShiftDown, size: size) else {
+                return baseBox.depth + scriptSize * 0.28
+            }
+            guard baseBox.depth > textDepth(size: size) else {
+                return shift
+            }
+            return max(shift, baseBox.depth + (scaledConstant(.subscriptBaselineDropMin, size: size) ?? 0))
         }
 
         func displayOperatorSize(size: Double) -> Double {

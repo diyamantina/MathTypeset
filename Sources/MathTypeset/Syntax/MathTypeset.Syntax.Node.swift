@@ -13,6 +13,8 @@ public extension MathTypeset.Syntax {
         case accent(symbol: String, linearized: String, isOverline: Bool, base: Node)
         case matrix(rows: [[Node]], open: String, close: String, leftAlign: Bool)
         case scaledDelimiter(symbol: String, scale: Double)
+        /// `\left` and `\right`: two brackets as tall as what stands between them.
+        case delimited(Delimited)
         /// Horizontal spacing in multiples of the current font size (em), e.g.
         /// `\quad` (1 em), `\qquad` (2 em), or the thin/medium/thick/negative
         /// spaces. Draws nothing; it only advances (or, when negative, retreats)

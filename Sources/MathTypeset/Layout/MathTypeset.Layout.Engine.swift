@@ -98,6 +98,8 @@ public extension MathTypeset.Layout {
                 )
             case let .scaledDelimiter(symbol, scale):
                 try layoutText(symbol, size: size * scale)
+            case let .delimited(pair):
+                try layoutDelimited(pair, at: place)
             case let .boxed(body):
                 try layoutBoxed(body, size: size)
             case let .colored(color, body):
@@ -133,6 +135,46 @@ public extension MathTypeset.Layout {
             ]
             elements += content.elements.map { $0.offsetBy(x: inset, y: 0) }
             return Box(width: width, height: height, depth: depth, elements: elements)
+        }
+
+        /// The brackets of `\left` and `\right` (`tex.web`, section 762): both as tall as the content asks, with their middle on
+        /// the axis. The content is a subformula in the style around it.
+        private func layoutDelimited(_ pair: MathTypeset.Syntax.Delimited, at place: Place) throws -> Box {
+            let size = metrics.size(at: place)
+            let body = try layout(pair.body, at: place)
+            let axisY = metrics.axisHeight(size: size)
+            // The box of a character is a whole line high, not its ink, so a line of text has brackets of its own size.
+            let isOneLine = body.height <= metrics.textHeight(size: size) && body.depth <= metrics.textDepth(size: size)
+            let reach = max(body.height - axisY, body.depth + axisY)
+            let bracketSize = isOneLine ? size : max(size, metrics.delimiterSize(covering: reach, size: size))
+
+            func bracket(_ symbol: String?) throws -> Box {
+                guard let symbol else {
+                    return Box(width: metrics.nullDelimiterSpace(size: size), height: 0, depth: 0, elements: [])
+                }
+                let text = try layoutText(symbol, size: bracketSize)
+                guard !isOneLine else {
+                    return text
+                }
+                let middle = metrics.delimiterMiddle(size: bracketSize)
+                let baseline = axisY - middle
+                return Box(
+                    width: text.width,
+                    height: axisY + bracketSize / 2,
+                    depth: bracketSize / 2 - axisY,
+                    elements: text.elements.map { $0.offsetBy(x: 0, y: baseline) },
+                )
+            }
+
+            let open = try bracket(pair.open)
+            let close = try bracket(pair.close)
+            return Box(
+                width: open.width + body.width + close.width,
+                height: max(open.height, body.height, close.height),
+                depth: max(open.depth, body.depth, close.depth),
+                elements: open.elements + body.elements.map { $0.offsetBy(x: open.width, y: 0) }
+                    + close.elements.map { $0.offsetBy(x: open.width + body.width, y: 0) },
+            )
         }
 
         private func layoutMatrix(
@@ -381,6 +423,8 @@ public extension MathTypeset.Layout {
                 return try atomClass(of: base) ?? .ord
             case let .scaledDelimiter(symbol, _):
                 return AtomClass.ofDelimiter(symbol)
+            case .delimited:
+                return .inner
             case .space:
                 return nil
             default:

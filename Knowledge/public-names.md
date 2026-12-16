@@ -69,6 +69,7 @@ Decided on 2026-12-16. A type whose stored properties are plain values is `Senda
 | Type | Sendable |
 |---|---|
 | `MathTypeset.Syntax.Node` | yes |
+| `MathTypeset.Syntax.Delimited` | yes |
 | `MathTypeset.Syntax.Parser` | yes |
 | `MathTypeset.Syntax.Parser.Formula` | yes |
 | `MathTypeset.Syntax.Parser.Failure` | yes |

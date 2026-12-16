@@ -10,6 +10,7 @@ struct MathSendableTests {
     /// The compiler is the oracle: a type that is not `Sendable` cannot stand in this array.
     static let sendable: [any Sendable.Type] = [
         MathTypeset.Syntax.Node.self,
+        MathTypeset.Syntax.Delimited.self,
         MathTypeset.Syntax.Parser.self,
         MathTypeset.Syntax.Parser.Formula.self,
         MathTypeset.Syntax.Parser.Failure.self,

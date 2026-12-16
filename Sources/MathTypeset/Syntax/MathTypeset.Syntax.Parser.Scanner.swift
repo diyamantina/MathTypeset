@@ -204,7 +204,7 @@ extension MathTypeset.Syntax.Parser {
             try consumeControlWord("right")
             skipWhitespace()
             let closing = try parseDelimiter(for: "right")
-            return compactSequence([Self.asDelimiter(opening), body, Self.asDelimiter(closing)])
+            return .delimited(.init(open: Self.bracket(opening), body: body, close: Self.bracket(closing)))
         }
 
         private mutating func parseScaledDelimiter(scale: Double) throws -> MathTypeset.Syntax.Node {
@@ -457,13 +457,12 @@ extension MathTypeset.Syntax.Parser {
             return try parseAtom()
         }
 
-        /// A delimiter of `\left` and `\right` that is drawn as an angle sign is a delimiter and not a relation: the unscaled
-        /// delimiter node draws the same text and is classed by its character (an opening or a closing atom).
-        private static func asDelimiter(_ node: MathTypeset.Syntax.Node) -> MathTypeset.Syntax.Node {
-            if case let .text(symbol) = node, symbol == "<" || symbol == ">" {
-                return .scaledDelimiter(symbol: symbol, scale: 1)
+        /// The text of a delimiter, or nil for the empty one (`.`).
+        private static func bracket(_ node: MathTypeset.Syntax.Node) -> String? {
+            if case let .text(symbol) = node {
+                return symbol
             }
-            return node
+            return nil
         }
 
         /// The node of a braced group or of a `\text` group. TeX makes a group one ordinary atom whatever it holds, so `1{,}5` has no
