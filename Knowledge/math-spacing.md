@@ -17,13 +17,13 @@ MEASURED (the data file of KaTeX 0.16.11, `spacingData.js`, read from the packag
 - A typed space is ignored, as in TeX; explicit spacing commands (`\,`, `\:`, `\;`, `\!`, `\quad`, the control space) stay. One exception: in the ASCII fallback two symbols drawn as words (`\alpha \beta` drawn "alpha" and "beta") keep their typed space when the classes give no space between them, or they would run together.
 - A symbol of plain ASCII text is an operator: the function names (`\sin`) and every `\operatorname{...}`. MEASURED: before this rule, `\operatorname{argmax}` threw an error for a symbol with no class and the document renderer drew the formula as its source; the error is still raised, by name, for a non-ASCII symbol that has no class (`MathTypeset.Layout.Engine.Failure.unclassifiedSymbol`).
 - A character typed as Unicode (`≤`, `∈`, `→`, `×`, `±`) has the class of the command of the same character. The angle brackets of `\left` and `\right` open and close; `\{` and `\}` open and close.
-- The content of a script and the limits of a big operator are laid out in the script style (the conditional entries absent). The four-level style cascade is not here: a fraction's parts keep the style they are in.
+- The content of a script and the limits of a big operator are laid out in the script style (the conditional entries absent). The four styles and their cramped forms are in `math-styles.md`.
 
 ## Limits, named
 
 - UNVERIFIED: the class of each symbol is typed by the author in `Sources/MathTypeset/Layout/MathTypeset.Layout.AtomClass.swift`; a test sees that every command of the parser's table has a class, not that each class is right. The sets of binary operators, relations and punctuation were compared with those of the vendored matplotlib source by an independent reviewer (no conflict found), not by the author.
 - `\left ... \right` is laid out as one ordinary atom (TeX makes it an inner atom), and its delimiters other than the angle brackets are classed by character (`\left|` is ordinary; TeX gives open and close). Sized delimiters (`\big`) are classed by character and not by the `l`, `r` or `m` of their command.
-- Stretch and shrink of the spaces (natural widths only), line breaking, and the cramped styles are not here.
+- Stretch and shrink of the spaces (natural widths only), and line breaking are not here.
 - MEASURED in MarkdownPDF's corpus: the glue reaches display math only; inline math in running text is drawn on another path (UNVERIFIED which) and did not move.
 
 ## How the rest was checked

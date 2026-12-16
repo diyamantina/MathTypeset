@@ -44,6 +44,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hand as `.symbol(display: "sum", linearized: "sum", isBigOperator: true)` is therefore smaller than before; give it
   the sign (`"\u{2211}"`), as the parser does, for the large one.
 
+- Each part of a formula is set in one of the four styles of TeX, with their cramped forms. The parts of a fraction on a
+  line of its own are as large as the text; in a line of text they are smaller than before. What stands under a root keeps
+  its size, and scripts have two sizes, however deep they are nested.
+
 ### Added
 
 - 14 more public types are `Sendable`: the formula parser, the linearizer, the byte reader, and the MATH table with its
