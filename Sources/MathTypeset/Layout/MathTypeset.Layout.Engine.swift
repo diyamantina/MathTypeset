@@ -484,7 +484,8 @@ public extension MathTypeset.Layout {
             var elements: [Element] = [
                 .line(x1: 0, y1: leftY, x2: valleyX, y2: bottomY, thickness: ruleThickness, color: color),
                 .line(x1: valleyX, y1: bottomY, x2: signWidth, y2: overbarY, thickness: ruleThickness, color: color),
-                .rule(x: signWidth, y: overbarY, width: radicandBox.width, height: ruleThickness, color: color),
+                // Over the gap and the radicand: the radicand starts one gap after the sign.
+                .rule(x: signWidth, y: overbarY, width: gap + radicandBox.width, height: ruleThickness, color: color),
             ]
             elements += radicandBox.elements.map { $0.offsetBy(x: radicandX, y: 0) }
 

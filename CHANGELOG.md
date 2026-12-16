@@ -54,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The bar of a root reaches the end of what is under it. It was too short by the gap after the root sign.
 - A formula nested thousands deep overflowed the stack and ended the program. The parser now refuses more than
   `MathTypeset.Syntax.Parser.maximumNesting` (50) levels with `Failure.nestingTooDeep`. Code that switches over every
   `Failure` of the parser needs the new case.
