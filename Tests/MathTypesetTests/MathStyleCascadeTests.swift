@@ -119,7 +119,8 @@ struct MathStyleCascadeTests {
 }
 
 /// The five rules of section 702 of `tex.web`, worked out by hand for each of the eight styles. TeX numbers them: 0 display,
-/// 2 text, 4 script, 6 script of a script, and one more for the cramped form.
+/// 2 text, 4 script, 6 script of a script, and one more for the cramped form. Written after the code, unlike the suite above,
+/// and worked out from the five macros of that section (`cramped_style`, `sub_style`, `sup_style`, `num_style`, `denom_style`).
 @Suite("The styles of the parts of a formula, for each of the eight styles")
 struct MathStyleTableTests {
     private func number(_ style: MathTypeset.Layout.TeXStyle) -> Int {
