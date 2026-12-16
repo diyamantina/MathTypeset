@@ -15,11 +15,11 @@ neutralized: 2
 
 The checklist of everything that must be closed or decided before MathTypeset 1.0 is tagged. Each line is an issue labelled `before-1.0`.
 
-## Status on 2026-12-05
+## Status on 2026-12-16
 
-Read from the files at `a764948`; nothing was built or run. A box is ticked only when the whole acceptance of its issue is met.
+Read from the issue files. A box is ticked only when the whole acceptance of its issue is met.
 
-17 items: done 3, partly done 8, not started 6 (on 2026-12-13 only the lines of #2, #4, #8, #9, #10 and #17 were read again).
+17 items: done 4, partly done 8, not started 5. On 2026-12-16 the proof of #3 was run again; the other verdicts follow the notes in their files.
 
 ### Gate
 
@@ -31,7 +31,7 @@ MathTypeset goes to 1.0 together with TileDown and MarkdownPDF. None of the thre
 
 ### Promise
 
-- [ ] #3 Public API reviewed and nested under the package name (not started)
+- [x] #3 Public API reviewed and nested under the package name (done 2026-12-15, `cb7b815`; the `Sendable` decision 2026-12-16, `cdbc1e4`)
 - [ ] #16 1.0 is frozen: bug fixes only after the last feature, and the public API is one reviewed file (not started)
 - [ ] #15 Platforms, packaging and the release path (partly done)
 

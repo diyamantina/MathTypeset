@@ -19,3 +19,6 @@ fails after one second is not known.
 Docker answers on the runner machine with its disk on the external drive, both main runners stay up, and the Linux and
 macOS jobs of the current main of each repository have run, with their results recorded here. A stopped runner is
 noticed within a day.
+
+2026-12-16: the Linux, macOS and documentation jobs of `cdbc1e4` and `78cf966` were waiting for a runner or cancelled, read
+from the host's list at about 22:30. No Linux result exists for them. The style job runs and fails.
