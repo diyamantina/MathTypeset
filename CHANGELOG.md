@@ -48,11 +48,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   line of its own are as large as the text; in a line of text they are smaller than before. What stands under a root keeps
   its size, and scripts have two sizes, however deep they are nested.
 
+- `\left` and `\right` are one node, `MathTypeset.Syntax.Node.delimited`, and the two brackets grow with what stands
+  between them, by the rule of TeX. They had the size of the text before. A script of a tall base stands by the height
+  of the base. A consumer that switches over `Node` has a new case to handle.
+
 ### Added
 
+- Tall brackets in the forms of the font. A caller that sets `MathTypeset.Layout.Engine.glyphs` gets the brackets of
+  `\left` and `\right`, of a matrix and of `\big` to `\Bigg` as glyphs named by number
+  (`MathTypeset.Layout.Element.glyph`), joined from pieces when no single form is tall enough, with strokes as thick as
+  the text asks. Without it, or for a font without such forms, the character is enlarged as before. A consumer that
+  switches over `Element` has a new case to handle.
+- `MathTypeset.OpenType.Outlines`, which reads the outline of a glyph from the `CFF ` table of a font, and
+  `MathTypeset.OpenType.Outline` with the box of its ink.
 - 14 more public types are `Sendable`: the formula parser, the linearizer, the byte reader, and the MATH table with its
-  parser and its records. Every public type is now `Sendable` but `MathTypeset.Layout.Engine`, which stores the caller's
-  closures: make one for each formula. `Knowledge/public-names.md` lists them all.
+  parser and its records. Every public type is now `Sendable` but `MathTypeset.Layout.Engine` and
+  `MathTypeset.Layout.GlyphSource`, which store the caller's closures: make them for each formula. `Knowledge/public-names.md` lists them all.
 - `docs/grammar.md`, the TeX subset the parser reads, held to the parser by a test. A formula whose `\begin` and `\end`
   name different environments is now refused; it was typeset as the first of the two.
 - `MathTypeset.Layout.Engine.accentInk`, where the ink of an accent character lies in the face, and `latinModernAccentInk` for Latin

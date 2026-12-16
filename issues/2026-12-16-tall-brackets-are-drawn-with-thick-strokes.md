@@ -1,6 +1,6 @@
 ---
 title: "Tall brackets are drawn with thick strokes: the character is enlarged, the font's own tall forms are not used"
-state: open
+state: closed
 labels: ["gap", "enhancement"]
 created: 2026-12-16
 updated: 2026-12-16
@@ -26,3 +26,10 @@ The forms are glyphs without a character of their own, and a layout hands its us
 
 With a font that has a MATH table, the fences of a matrix, `\big` to `\Bigg`, and `\left` with `\right` are drawn with the
 font's own forms; the size chosen is compared with a hand-computed example; without such a font they stay as they are.
+
+### 2026-12-16: done
+
+The engine takes the glyphs of the font (`MathTypeset.Layout.Engine.glyphs`) and hands out `Element.glyph`. Sizes and
+pieces are worked out by hand in `MathDelimiterSizeTests`, `MathStretchTests` and `MathGlyphBracketTests`; a font without
+such forms keeps the enlarged character, tested there too. MarkdownPDF and TileDown take it up after it. Seen on a drawn
+page with Latin Modern Math. Not done: `\middle` is not read.

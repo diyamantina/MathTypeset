@@ -1,7 +1,5 @@
 # The brackets of `\left` and `\right`
 
-On the branch `feat/growing-brackets`, not yet seen by the owner.
-
 - The parser keeps a pair as one node, `MathTypeset.Syntax.Node.delimited`. A side left out (`\left.`) is `nil`.
 - `\middle` is not read and is refused by name. It is not in `tex.web`; it came with e-TeX. `MathTypeset.Syntax.Delimited` can take a field for it without a new case in the tree.
 - DOCUMENTED (`tex.web`, section 762): the size follows from the longer of the two distances from the axis to the edges of the content, with a factor of 901 thousandths and a shortfall of 5 pt at 10 pt (`plain.tex`). MEASURED: `MathDelimiterSizeTests`, worked out by hand.

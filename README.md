@@ -92,11 +92,21 @@ useful for baseline-aligning inline math.
 - `MathTypeset.Syntax.Parser().parse(_:) -> MathTypeset.Syntax.Parser.Formula` (`.root: MathTypeset.Syntax.Node`)
 - `MathTypeset.Syntax.Node` (the AST)
 - `MathTypeset.Layout.Engine(font:color:measureText:metrics:).layout(_:size:displayStyle:) -> MathTypeset.Layout.Box`
-- `MathTypeset.Layout.Box`, `MathTypeset.Layout.Element` (`.text(run:x:y:)` / `.rule(...)`)
+- `MathTypeset.Layout.Box`, `MathTypeset.Layout.Element` (`.text(run:x:y:)` / `.glyph(glyph:x:y:)` /
+  `.rule(...)` / `.line(...)`)
 - `MathTypeset.Layout.Run`, `MathTypeset.Style.Font`, `MathTypeset.Style.Color`
 - `MathTypeset.Layout.Metrics.openType(constants:unitsPerEm:)` and `.default`
 - `MathTypeset.OpenType.Table.Parser(bytes:numGlyphs:).parse() -> MathTypeset.OpenType.Table`
-  (`.constants`)
+  (`.constants`, `.variants`)
+- `MathTypeset.Layout.GlyphSource`, set as `engine.glyphs`, for tall brackets in the forms of the font, and
+  `MathTypeset.OpenType.Outlines(cff:)`, which reads the outlines and boxes of its glyphs
+
+### Tall brackets
+
+A font with a MATH table has tall forms of its brackets. They have no character, only a glyph number, so the engine
+asks for what it needs about them: the `variants` of the table, the glyph of a character, the advance of a glyph and the
+box of its ink, all in font units. It answers with `.glyph` elements, which you draw by number at their place. Leave
+`glyphs` unset and no such element appears: a tall bracket is then the enlarged character.
 
 ## License
 
