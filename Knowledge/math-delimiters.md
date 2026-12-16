@@ -16,6 +16,13 @@ On the branch `feat/growing-brackets`, not yet seen by the owner.
 ## The font's own tall forms
 
 - DOCUMENTED (OpenType specification, "MathVariants table"): the smallest ready form that is tall enough, then an assembly whose extenders are all repeated equally often. Neighbours overlap by at least `minConnectorOverlap` and at most by the shorter of their two connectors.
-- MEASURED: `MathStretchTests`, worked out by hand. Nothing draws these forms yet.
+- MEASURED: `MathStretchTests`, worked out by hand.
 - The table gives the height of a form, not where its top and bottom lie. To centre it on the axis the outline of the glyph has to be read.
 - Chosen here: an assembly stops at 256 pieces, so that a font whose extender hardly grows the bracket cannot keep the layout busy. The tallest ready form is used then.
+
+## Drawing them
+
+- MEASURED (`MathGlyphBracketTests`): with `Engine.glyphs` set, `\left` and `\right`, the fences of a matrix and `\big` to `\Bigg` are drawn with those forms, as `Element.glyph`. Without it, or for a bracket the font has no form for, the character is enlarged as before.
+- A bracket of several pieces reads as one: the first piece carries the text.
+- DOCUMENTED (`plain.tex`, lines 1003 to 1006): `\big` to `\Bigg` cover boxes of 8.5, 11.5, 14.5 and 17.5 pt. Above an axis of 2.5 pt that is 6, 9, 12 and 15, half of the scales 1.2, 1.8, 2.4 and 3.0 at 10 pt.
+- `\langle` is drawn with the angle bracket of the font (U+27E8) and reads as `<`, as before. MEASURED: Latin Modern Math has no tall form of `<`.

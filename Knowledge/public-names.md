@@ -75,6 +75,8 @@ Decided on 2026-12-16. A type whose stored properties are plain values is `Senda
 | `MathTypeset.Syntax.Parser.Failure` | yes |
 | `MathTypeset.Layout.Box` | yes |
 | `MathTypeset.Layout.Run` | yes |
+| `MathTypeset.Layout.Glyph` | yes |
+| `MathTypeset.Layout.GlyphSource` | no: it stores the caller's closures `glyphID`, `advance` and `bounds` |
 | `MathTypeset.Layout.Element` | yes |
 | `MathTypeset.Layout.Metrics` | yes |
 | `MathTypeset.Layout.Engine` | no: it stores the caller's closures `measureText` and `symbolCoverage` |

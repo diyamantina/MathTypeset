@@ -16,6 +16,7 @@ struct MathBoxedColorTests {
         box.elements.map { element in
             switch element {
             case let .text(run, _, _): run.color
+            case let .glyph(glyph, _, _): glyph.color
             case let .rule(_, _, _, _, color): color
             case let .line(_, _, _, _, _, color): color
             }

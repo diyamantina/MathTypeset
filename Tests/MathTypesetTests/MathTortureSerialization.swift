@@ -58,6 +58,7 @@ enum MathTortureSerialization {
         switch element {
         case let .text(run, x, y):
             "text \(x) \(y) \(run.size) \(run.font.variant.rawValue) \(run.baselineOffset) \(color(run.color)) \(quoted(run.text))"
+        case let .glyph(glyph, x, y): "glyph \(x) \(y) \(glyph.size) \(glyph.glyphID) \(color(glyph.color)) \(quoted(glyph.text))"
         case let .rule(x, y, width, height, ink): "rule \(x) \(y) \(width) \(height) \(color(ink))"
         case let .line(x1, y1, x2, y2, thickness, ink): "line \(x1) \(y1) \(x2) \(y2) \(thickness) \(color(ink))"
         }

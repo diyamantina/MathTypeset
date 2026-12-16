@@ -16,6 +16,7 @@ struct MathSendableTests {
         MathTypeset.Syntax.Parser.Failure.self,
         MathTypeset.Layout.Box.self,
         MathTypeset.Layout.Run.self,
+        MathTypeset.Layout.Glyph.self,
         MathTypeset.Layout.Element.self,
         MathTypeset.Layout.Metrics.self,
         MathTypeset.Layout.Engine.SymbolStyle.self,

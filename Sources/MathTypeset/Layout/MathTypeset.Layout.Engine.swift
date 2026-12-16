@@ -24,6 +24,10 @@ public extension MathTypeset.Layout {
         /// Math.
         public var accentInk: [String: ClosedRange<Double>] = [:]
 
+        /// The glyphs of the font, for brackets in its own tall forms. Without it a tall bracket is the enlarged character, whose
+        /// strokes get thicker with its height.
+        public var glyphs: GlyphSource?
+
         /// MEASURED from Latin Modern Math drawn at 720 dots an inch, to about a hundredth of an em.
         public static let latinModernAccentInk: [String: ClosedRange<Double>] = [
             "^": 0.57 ... 0.75,
@@ -97,7 +101,9 @@ public extension MathTypeset.Layout {
                     size: size,
                 )
             case let .scaledDelimiter(symbol, scale):
-                try layoutText(symbol, size: size * scale)
+                // `plain.tex` gives \big to \Bigg boxes that reach half of scale times size from the axis.
+                try bracket(symbol, covering: metrics.delimiterSize(covering: size * scale / 2, size: size), size: size)
+                    ?? layoutText(symbol, size: size * scale)
             case let .delimited(pair):
                 try layoutDelimited(pair, at: place)
             case let .boxed(body):
@@ -151,6 +157,9 @@ public extension MathTypeset.Layout {
             func bracket(_ symbol: String?) throws -> Box {
                 guard let symbol else {
                     return Box(width: metrics.nullDelimiterSpace(size: size), height: 0, depth: 0, elements: [])
+                }
+                if let drawn = self.bracket(symbol, covering: isOneLine ? 0 : bracketSize, size: size) {
+                    return drawn
                 }
                 let text = try layoutText(symbol, size: bracketSize)
                 guard !isOneLine else {
@@ -207,11 +216,27 @@ public extension MathTypeset.Layout {
             let delimiterSize = min(max(stackHeight, size), size * 3)
             let delimiterY = axisY - delimiterSize * 0.3
 
+            func fence(_ symbol: String) throws -> Box {
+                if let drawn = bracket(symbol, covering: metrics.delimiterSize(covering: stackHeight / 2, size: size), size: size) {
+                    return drawn
+                }
+                let text = try layoutText(symbol, size: delimiterSize)
+                return Box(
+                    width: text.width,
+                    height: 0,
+                    depth: 0,
+                    elements: text.elements.map { $0.offsetBy(x: 0, y: delimiterY) },
+                )
+            }
+
             var elements: [Element] = []
             var xOrigin = 0.0
+            var fenceHeight = 0.0
+            var fenceDepth = 0.0
             if !open.isEmpty {
-                let openBox = try layoutText(open, size: delimiterSize)
-                elements += openBox.elements.map { $0.offsetBy(x: 0, y: delimiterY) }
+                let openBox = try fence(open)
+                (fenceHeight, fenceDepth) = (openBox.height, openBox.depth)
+                elements += openBox.elements
                 xOrigin = openBox.width + columnGap * 0.5
             }
 
@@ -232,15 +257,16 @@ public extension MathTypeset.Layout {
 
             var totalWidth = xOrigin + gridWidth
             if !close.isEmpty {
-                let closeBox = try layoutText(close, size: delimiterSize)
-                elements += closeBox.elements.map { $0.offsetBy(x: totalWidth + columnGap * 0.5, y: delimiterY) }
+                let closeBox = try fence(close)
+                (fenceHeight, fenceDepth) = (max(fenceHeight, closeBox.height), max(fenceDepth, closeBox.depth))
+                elements += closeBox.elements.map { $0.offsetBy(x: totalWidth + columnGap * 0.5, y: 0) }
                 totalWidth += columnGap * 0.5 + closeBox.width
             }
 
             return Box(
                 width: totalWidth,
-                height: topY,
-                depth: max(0, stackHeight / 2 - axisY),
+                height: max(topY, fenceHeight),
+                depth: max(0, stackHeight / 2 - axisY, fenceDepth),
                 elements: elements,
             )
         }

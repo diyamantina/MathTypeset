@@ -3,6 +3,8 @@ import Foundation
 public extension MathTypeset.Layout {
     enum Element: Equatable, Sendable {
         case text(run: Run, x: Double, y: Double)
+        /// A glyph by its number, with its origin at `(x, y)`. Only a layout with ``Engine/glyphs`` gives it.
+        case glyph(glyph: Glyph, x: Double, y: Double)
         case rule(x: Double, y: Double, width: Double, height: Double, color: MathTypeset.Style.Color)
         /// A straight stroked segment from `(x1, y1)` to `(x2, y2)` of the given
         /// thickness, in the same baseline-relative, +y-up space as the other
@@ -14,6 +16,8 @@ public extension MathTypeset.Layout {
             switch self {
             case let .text(run, x, y):
                 .text(run: run, x: x + deltaX, y: y + deltaY)
+            case let .glyph(glyph, x, y):
+                .glyph(glyph: glyph, x: x + deltaX, y: y + deltaY)
             case let .rule(x, y, width, height, color):
                 .rule(x: x + deltaX, y: y + deltaY, width: width, height: height, color: color)
             case let .line(x1, y1, x2, y2, thickness, color):
