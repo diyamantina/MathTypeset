@@ -46,10 +46,12 @@ grows with its radicand without requiring glyph assembly support.
 ## Stage 4: Emit
 
 The output `MathTypeset.Layout.Box` holds `width`, `height`, `depth`, and `elements`, where
-every element is one of three drawing primitives:
+every element is one of four drawing primitives:
 
 - `.text(run:x:y:)`: a positioned `MathTypeset.Layout.Run` (text, font style, size, color,
   baseline offset);
+- `.glyph(glyph:x:y:)`: a glyph of the font named by its number, a tall bracket or a piece
+  of one; it appears only when the engine was given the glyphs of the font;
 - `.rule(x:y:width:height:color:)`: an axis-aligned filled rectangle, used
   for fraction bars and overlines;
 - `.line(x1:y1:x2:y2:thickness:color:)`: a straight stroked segment for
