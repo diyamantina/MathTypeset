@@ -1,7 +1,7 @@
 import Foundation
 
 public extension MathTypeset.OpenType.Table {
-    struct Kern: Equatable {
+    struct Kern: Equatable, Sendable {
         public var correctionHeights: [ValueRecord]
         public var kernValues: [ValueRecord]
 

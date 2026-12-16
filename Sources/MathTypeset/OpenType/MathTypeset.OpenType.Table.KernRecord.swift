@@ -1,7 +1,7 @@
 import Foundation
 
 public extension MathTypeset.OpenType.Table {
-    struct KernRecord: Equatable {
+    struct KernRecord: Equatable, Sendable {
         public var glyphID: UInt16
         public var topRight: Kern?
         public var topLeft: Kern?

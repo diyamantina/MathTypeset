@@ -5,7 +5,7 @@ public extension MathTypeset.OpenType {
     /// consumers parsing their own font tables (sfnt directory, `head`/`hhea`/
     /// `maxp`/`cmap`/`hmtx`, CFF `INDEX`/charstrings) can reuse the same checked
     /// accessors the MATH reader uses. Out-of-range reads throw.
-    struct ByteReader {
+    struct ByteReader: Sendable {
         public var table: String
         public var bytes: [UInt8]
 

@@ -1,7 +1,7 @@
 import Foundation
 
 public extension MathTypeset.OpenType.Table {
-    struct Parser {
+    struct Parser: Sendable {
         private let numGlyphs: UInt16
         private let reader: MathTypeset.OpenType.ByteReader
 

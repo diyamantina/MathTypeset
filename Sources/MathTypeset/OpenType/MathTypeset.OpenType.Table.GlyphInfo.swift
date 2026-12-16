@@ -1,7 +1,7 @@
 import Foundation
 
 public extension MathTypeset.OpenType.Table {
-    struct GlyphInfo: Equatable {
+    struct GlyphInfo: Equatable, Sendable {
         public var italicsCorrections: [GlyphValueRecord]
         public var topAccentAttachments: [GlyphValueRecord]
         public var extendedShapeGlyphIDs: [UInt16]

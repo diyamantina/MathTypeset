@@ -1,7 +1,7 @@
 import Foundation
 
 public extension MathTypeset.OpenType.Table {
-    struct GlyphPart: Equatable {
+    struct GlyphPart: Equatable, Sendable {
         public var glyphID: UInt16
         public var startConnectorLength: UInt16
         public var endConnectorLength: UInt16

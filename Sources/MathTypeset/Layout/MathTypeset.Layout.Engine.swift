@@ -1,6 +1,11 @@
 import Foundation
 
 public extension MathTypeset.Layout {
+    /// Lays out a formula: turns a ``MathTypeset/Syntax/Node`` into a ``Box`` of positioned text and rules.
+    ///
+    /// Not `Sendable`, on purpose: it stores the caller's closures (``measureText`` and ``symbolCoverage``), which often
+    /// read a font that belongs to one task. Make one engine for each formula, in the task that lays it out. The node,
+    /// the ``Metrics`` and the ``Box`` are `Sendable` and may cross tasks.
     struct Engine {
         public var font: MathTypeset.Style.Font
         public var color: MathTypeset.Style.Color

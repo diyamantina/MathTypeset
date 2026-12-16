@@ -1,7 +1,7 @@
 import Foundation
 
 public extension MathTypeset.OpenType.Table {
-    struct Variants: Equatable {
+    struct Variants: Equatable, Sendable {
         public var minConnectorOverlap: UInt16
         public var verticalConstructions: [GlyphConstruction]
         public var horizontalConstructions: [GlyphConstruction]

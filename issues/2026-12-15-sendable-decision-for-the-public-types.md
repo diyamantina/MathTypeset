@@ -1,6 +1,6 @@
 ---
 title: "Decide Sendable for the public types that are not"
-state: open
+state: closed
 labels: ["before-1.0"]
 created: 2026-12-15
 ---
@@ -24,3 +24,12 @@ Every public type of `Knowledge/public-names.md` is marked Sendable or not Senda
 ## Found
 
 2026-12-15, while closing issue 3. Not started.
+
+## Comments
+
+### 2026-12-16
+
+Decided and done. The plain values are `Sendable`, 14 of them newly so. `MathTypeset.Layout.Engine` is not, on purpose: it
+stores the caller's closures, and with those `@Sendable` MarkdownPDF stops compiling at three places. The reasons are in
+`Knowledge/public-names.md`, section "Sendable", and in the engine's documentation. `MathSendableTests` holds the list: the
+compiler checks each yes, and a public type without a decision fails.

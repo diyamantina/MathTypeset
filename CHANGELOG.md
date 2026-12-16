@@ -40,9 +40,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `scripts/check-package-namespace.sh` refuses a flat public type; the reviewed list is `Knowledge/public-names.md`.
 - A MATH constant of zero in a font is now used as zero, where a fraction of the size stood before. A rule thickness
   of zero still draws the fallback bar.
+- In display style an operator with limits whose display text is ASCII is drawn at the size of the text. A node built by
+  hand as `.symbol(display: "sum", linearized: "sum", isBigOperator: true)` is therefore smaller than before; give it
+  the sign (`"\u{2211}"`), as the parser does, for the large one.
 
 ### Added
 
+- 14 more public types are `Sendable`: the formula parser, the linearizer, the byte reader, and the MATH table with its
+  parser and its records. Every public type is now `Sendable` but `MathTypeset.Layout.Engine`, which stores the caller's
+  closures: make one for each formula. `Knowledge/public-names.md` lists them all.
 - `docs/grammar.md`, the TeX subset the parser reads, held to the parser by a test. A formula whose `\begin` and `\end`
   name different environments is now refused; it was typeset as the first of the two.
 - `MathTypeset.Layout.Engine.accentInk`, where the ink of an accent character lies in the face, and `latinModernAccentInk` for Latin

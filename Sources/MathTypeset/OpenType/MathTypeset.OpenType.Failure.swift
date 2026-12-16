@@ -4,7 +4,7 @@ public extension MathTypeset.OpenType {
     /// Minimal error surface used by the package's OpenType MATH table reader. Only
     /// the cases the MATH path needs are defined here; consumers parsing other font
     /// tables use their own error type.
-    enum Failure: Error, Equatable, LocalizedError {
+    enum Failure: Error, Equatable, Sendable, LocalizedError {
         case truncated(table: String, offset: Int, needed: Int, tableLength: Int)
         case malformedTable(tag: String, reason: String)
 

@@ -1,7 +1,7 @@
 import Foundation
 
 public extension MathTypeset.Speech {
-    struct Linearizer {
+    struct Linearizer: Sendable {
         public init() {}
 
         public func linearize(_ node: MathTypeset.Syntax.Node) -> String {

@@ -1,7 +1,7 @@
 import Foundation
 
 public extension MathTypeset.OpenType.Table {
-    struct GlyphValueRecord: Equatable {
+    struct GlyphValueRecord: Equatable, Sendable {
         public var glyphID: UInt16
         public var value: ValueRecord
 

@@ -5,7 +5,7 @@ public extension MathTypeset.OpenType {
     /// glyph info and variants are exposed for consumers that build stretchy
     /// delimiters or glyph assemblies. All members are public so a consumer that
     /// parses fonts itself can construct and inspect the table.
-    struct Table: Equatable {
+    struct Table: Equatable, Sendable {
         public var majorVersion: UInt16
         public var minorVersion: UInt16
         public var constants: Constants
