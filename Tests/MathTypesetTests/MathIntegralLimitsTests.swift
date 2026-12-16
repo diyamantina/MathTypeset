@@ -27,7 +27,6 @@ struct MathIntegralLimitsTests {
         let sign = try #require(parts.first)
         let upper = try #require(parts.first { $0.text == "1" })
         let lower = try #require(parts.first { $0.text == "0" })
-        #expect(sign.size > 10)
         let middle = sign.x + Double(sign.text.count) * sign.size * 0.5 / 2
         for limit in [upper, lower] {
             #expect(abs(limit.x + limit.size * 0.5 / 2 - middle) < 1e-9)

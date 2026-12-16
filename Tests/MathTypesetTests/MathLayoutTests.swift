@@ -156,7 +156,7 @@ struct MathLayoutTests {
 
         let limits = try layout.layout(
             .scripts(
-                base: .symbol(display: "sum", linearized: "sum", isBigOperator: true),
+                base: .symbol(display: "\u{2211}", linearized: "sum", isBigOperator: true),
                 subscript: .text("i"),
                 superscript: .text("n"),
             ),
@@ -231,7 +231,7 @@ struct MathLayoutTests {
 
         let limits = try makeLayout(metrics: metrics).layout(
             .scripts(
-                base: .symbol(display: "sum", linearized: "sum", isBigOperator: true),
+                base: .symbol(display: "\u{2211}", linearized: "sum", isBigOperator: true),
                 subscript: .text("i"),
                 superscript: .text("n"),
             ),

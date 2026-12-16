@@ -19,10 +19,18 @@ struct MathRadicalBarTests {
         let box = try box(source, displayStyle: displayStyle)
         // The outer root comes first: the two strokes of its sign, then its bar.
         let signEnd = try #require(box.elements.compactMap { element -> Double? in
-            if case let .line(_, _, x2, _, _, _) = element { x2 } else { nil }
+            if case let .line(_, _, x2, _, _, _) = element {
+                x2
+            } else {
+                nil
+            }
         }.dropFirst().first)
         let bar = try #require(box.elements.compactMap { element -> (start: Double, end: Double)? in
-            if case let .rule(x, _, width, _, _) = element { (x, x + width) } else { nil }
+            if case let .rule(x, _, width, _, _) = element {
+                (x, x + width)
+            } else {
+                nil
+            }
         }.first)
         #expect(bar.start == signEnd)
         #expect(abs(bar.end - box.width) < 1e-9)

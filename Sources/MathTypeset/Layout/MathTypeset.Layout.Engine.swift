@@ -554,7 +554,9 @@ public extension MathTypeset.Layout {
             upper: MathTypeset.Syntax.Node?,
             size: Double,
         ) throws -> Box {
-            let baseBox = try layout(base, size: metrics.displayOperatorSize(size: size), displayStyle: false)
+            // A sign grows in display style; an operator written as a word (`\lim`) keeps the size of the text.
+            let baseSize = base.isWordOperator ? size : metrics.displayOperatorSize(size: size)
+            let baseBox = try layout(base, size: baseSize, displayStyle: false)
             let scriptSize = metrics.scriptSize(size: size)
             let lowerBox = try lower.map { try scripted().layout($0, size: scriptSize, displayStyle: false) }
             let upperBox = try upper.map { try scripted().layout($0, size: scriptSize, displayStyle: false) }
@@ -592,6 +594,15 @@ private extension Character {
 }
 
 private extension MathTypeset.Syntax.Node {
+    /// An operator whose name is written out, such as `\lim` and `\max`: its display text is ASCII, where a sign's is not.
+    /// Read from the node and not from what is drawn, so a sum spelled out for want of its glyph is still a sign.
+    var isWordOperator: Bool {
+        if case let .symbol(display, _, isBigOperator) = self {
+            return isBigOperator && display.allSatisfy(\.isASCII)
+        }
+        return false
+    }
+
     var isBigOperator: Bool {
         if case let .symbol(_, _, isBigOperator) = self {
             return isBigOperator
