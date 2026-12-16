@@ -43,3 +43,10 @@ changed are back to what they were. This overturns
 The owner on the second page, the formula fixture of MarkdownPDF in its `1e44d96` form: "not good". The only formula that
 differed there was the integral. Printed again with `01b9451`, pages 1 to 3 equal the old pages pixel for pixel, and page
 4 differs only at the formula with `\textcolor` and `\boxed`, which was drawn as its source before.
+
+The owner on the third page, the playground's text case: "not good, old was correct". Printed with `01b9451` it equals the
+old page pixel for pixel. The formulas of the other three documents equal the old ones too, except the formula with
+`\textcolor` and `\boxed` in TileDown's fixture.
+
+The owner then judged the last three pages, TileDown's formula fixture and the two pages of tiledown.com: "same, not
+good", "same", "same". All six pages are judged, and the old look is the right one on every one of them.
