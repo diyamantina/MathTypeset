@@ -29,8 +29,21 @@ public extension MathTypeset.Layout {
             size * 0.22
         }
 
-        func fractionChildSize(size: Double) -> Double {
-            size * 0.82
+        /// The size of a style (`tex.web`, section 703): the display and text styles have the size of the text, and a script and
+        /// a script of a script each have one size, whatever they stand in.
+        func size(at place: Place) -> Double {
+            switch place.style.level {
+            case .display, .text:
+                return place.textSize
+            case .script:
+                return scriptSize(size: place.textSize)
+            case .scriptScript:
+                guard let constants, constants.scriptScriptPercentScaleDown > 0 else {
+                    return scriptSize(size: scriptSize(size: place.textSize))
+                }
+
+                return place.textSize * Double(constants.scriptScriptPercentScaleDown) / 100
+            }
         }
 
         func fractionPadding(size: Double) -> Double {
@@ -57,10 +70,6 @@ public extension MathTypeset.Layout {
 
         func radicalSignSize(size: Double) -> Double {
             size * 0.82
-        }
-
-        func radicalRadicandSize(size: Double) -> Double {
-            size * 0.95
         }
 
         func radicalHorizontalGap(size: Double) -> Double {
@@ -94,8 +103,8 @@ public extension MathTypeset.Layout {
             scaledConstant(.spaceAfterScript, size: size) ?? size * 0.08
         }
 
-        func superscriptShiftUp(size: Double, baseBox: Box) -> Double {
-            scaledConstant(.superscriptShiftUp, size: size) ?? baseBox.height * 0.58
+        func superscriptShiftUp(size: Double, baseBox: Box, isCramped: Bool) -> Double {
+            scaledConstant(isCramped ? .superscriptShiftUpCramped : .superscriptShiftUp, size: size) ?? baseBox.height * 0.58
         }
 
         func subscriptShiftDown(size: Double, baseBox: Box, scriptSize: Double) -> Double {

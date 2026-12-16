@@ -31,17 +31,6 @@ public extension MathTypeset.Layout {
             "\u{2192}": -0.01 ... 0.50,
         ]
 
-        /// True while the content of a script is laid out: the spaces that only the display and text styles have are not added.
-        /// (The full cascade of the four styles is slice 2.)
-        var isScriptStyle = false
-
-        /// A copy of this layout for the content of a script.
-        private func scripted() -> Engine {
-            var copy = self
-            copy.isScriptStyle = true
-            return copy
-        }
-
         public init(
             font: MathTypeset.Style.Font,
             color: MathTypeset.Style.Color,
@@ -58,14 +47,21 @@ public extension MathTypeset.Layout {
             self.symbolCoverage = symbolCoverage
         }
 
+        /// Lays out a formula whose text is `size` large, in TeX's display style or, for a formula in a line, its text style.
         public func layout(
             _ node: MathTypeset.Syntax.Node,
             size: Double,
             displayStyle: Bool,
         ) throws -> Box {
-            switch node {
+            try layout(node, at: Place(style: displayStyle ? .display : .text, textSize: size))
+        }
+
+        /// The size of a part follows from its style and the size of the text, never from the size of the part around it.
+        func layout(_ node: MathTypeset.Syntax.Node, at place: Place) throws -> Box {
+            let size = metrics.size(at: place)
+            return switch node {
             case let .sequence(children):
-                try layoutSequence(children, size: size, displayStyle: displayStyle)
+                try layoutSequence(children, at: place)
             case let .text(text):
                 try layoutText(drawnText(forTyped: text), size: size)
             case let .upright(text):
@@ -75,29 +71,22 @@ public extension MathTypeset.Layout {
             case let .space(em):
                 Box(width: em * size, height: 0, depth: 0, elements: [])
             case let .fraction(numerator, denominator):
-                try layoutFraction(
-                    numerator: numerator,
-                    denominator: denominator,
-                    size: size,
-                    displayStyle: displayStyle,
-                )
+                try layoutFraction(numerator: numerator, denominator: denominator, at: place)
             case let .radical(radicand):
-                try layoutRadical(radicand, size: size, displayStyle: displayStyle)
+                try layoutRadical(radicand, at: place)
             case let .scripts(base, subscriptNode, superscriptNode):
                 try layoutScripts(
                     base: base,
                     subscriptNode: subscriptNode,
                     superscriptNode: superscriptNode,
-                    size: size,
-                    displayStyle: displayStyle,
+                    at: place,
                 )
             case let .accent(symbol, _, isOverline, base):
                 try layoutAccent(
                     symbol: symbol,
                     isOverline: isOverline,
                     base: base,
-                    size: size,
-                    displayStyle: displayStyle,
+                    at: place,
                 )
             case let .matrix(rows, open, close, leftAlign):
                 try layoutMatrix(
@@ -112,7 +101,7 @@ public extension MathTypeset.Layout {
             case let .boxed(body):
                 try layoutBoxed(body, size: size)
             case let .colored(color, body):
-                try colored(color).layout(body, size: size, displayStyle: displayStyle)
+                try colored(color).layout(body, at: place)
             }
         }
 
@@ -218,10 +207,10 @@ public extension MathTypeset.Layout {
             symbol: String,
             isOverline: Bool,
             base: MathTypeset.Syntax.Node,
-            size: Double,
-            displayStyle: Bool,
+            at place: Place,
         ) throws -> Box {
-            let baseBox = try layout(base, size: size, displayStyle: displayStyle)
+            let size = metrics.size(at: place)
+            let baseBox = try layout(base, at: place.with(place.style.cramped))
             let gap = size * 0.12
             let ruleThickness = metrics.radicalRuleThickness(size: size)
             var elements = baseBox.elements
@@ -284,9 +273,9 @@ public extension MathTypeset.Layout {
 
         private func layoutSequence(
             _ children: [MathTypeset.Syntax.Node],
-            size: Double,
-            displayStyle: Bool,
+            at place: Place,
         ) throws -> Box {
+            let size = metrics.size(at: place)
             var cursor = 0.0
             var elements: [Element] = []
             var height = 0.0
@@ -303,7 +292,7 @@ public extension MathTypeset.Layout {
                 let drawn = drawnText(of: child)
                 if let atom {
                     var glue = 0
-                    if let previous, let mu = Spacing.mu(between: previous, and: atom, largeStyle: !isScriptStyle) {
+                    if let previous, let mu = Spacing.mu(between: previous, and: atom, largeStyle: place.style.isLarge) {
                         glue = mu
                         cursor += Double(mu) * size / 18
                     }
@@ -318,13 +307,13 @@ public extension MathTypeset.Layout {
                     typedSpace = nil
                 } else if case let .text(text) = child, text.allSatisfy(\.isWhitespace) {
                     // A typed space is ignored in math: the space between atoms comes from their classes.
-                    typedSpace = try layout(child, size: size, displayStyle: displayStyle)
+                    typedSpace = try layout(child, at: place)
                     continue
                 } else {
                     typedSpace = nil
                 }
                 previousDrawn = drawn
-                let box = try layout(child, size: size, displayStyle: displayStyle)
+                let box = try layout(child, at: place)
                 elements += box.elements.map { $0.offsetBy(x: cursor, y: 0) }
                 cursor += box.width
                 height = max(height, box.height)
@@ -431,12 +420,12 @@ public extension MathTypeset.Layout {
         private func layoutFraction(
             numerator: MathTypeset.Syntax.Node,
             denominator: MathTypeset.Syntax.Node,
-            size: Double,
-            displayStyle: Bool,
+            at place: Place,
         ) throws -> Box {
-            let childSize = metrics.fractionChildSize(size: size)
-            let numeratorBox = try layout(numerator, size: childSize, displayStyle: false)
-            let denominatorBox = try layout(denominator, size: childSize, displayStyle: false)
+            let size = metrics.size(at: place)
+            let displayStyle = place.style.level == .display
+            let numeratorBox = try layout(numerator, at: place.with(place.style.numerator))
+            let denominatorBox = try layout(denominator, at: place.with(place.style.denominator))
             let padding = metrics.fractionPadding(size: size)
             let numeratorGap = metrics.fractionNumeratorGap(size: size, displayStyle: displayStyle)
             let denominatorGap = metrics.fractionDenominatorGap(size: size, displayStyle: displayStyle)
@@ -467,10 +456,11 @@ public extension MathTypeset.Layout {
 
         private func layoutRadical(
             _ radicand: MathTypeset.Syntax.Node,
-            size: Double,
-            displayStyle: Bool,
+            at place: Place,
         ) throws -> Box {
-            let radicandBox = try layout(radicand, size: metrics.radicalRadicandSize(size: size), displayStyle: displayStyle)
+            let size = metrics.size(at: place)
+            let displayStyle = place.style.level == .display
+            let radicandBox = try layout(radicand, at: place.with(place.style.cramped))
             let gap = metrics.radicalHorizontalGap(size: size)
             let verticalGap = metrics.radicalVerticalGap(size: size, displayStyle: displayStyle)
             let ruleThickness = metrics.radicalRuleThickness(size: size)
@@ -506,26 +496,26 @@ public extension MathTypeset.Layout {
             base: MathTypeset.Syntax.Node,
             subscriptNode: MathTypeset.Syntax.Node?,
             superscriptNode: MathTypeset.Syntax.Node?,
-            size: Double,
-            displayStyle: Bool,
+            at place: Place,
         ) throws -> Box {
             // The integrals too, where TeX sets their limits beside the sign: a choice of look, not an oversight.
-            if displayStyle, base.isBigOperator {
+            if place.style.level == .display, base.isBigOperator {
                 return try layoutLimits(
                     base: base,
                     lower: subscriptNode,
                     upper: superscriptNode,
-                    size: size,
+                    at: place,
                 )
             }
 
-            let baseBox = try layout(base, size: size, displayStyle: displayStyle)
-            let scriptSize = metrics.scriptSize(size: size)
-            let subscriptBox = try subscriptNode.map { try scripted().layout($0, size: scriptSize, displayStyle: false) }
-            let superscriptBox = try superscriptNode.map { try scripted().layout($0, size: scriptSize, displayStyle: false) }
+            let size = metrics.size(at: place)
+            let baseBox = try layout(base, at: place)
+            let scriptSize = metrics.size(at: place.with(place.style.subscript))
+            let subscriptBox = try subscriptNode.map { try layout($0, at: place.with(place.style.subscript)) }
+            let superscriptBox = try superscriptNode.map { try layout($0, at: place.with(place.style.superscript)) }
             let scriptGap = metrics.spaceAfterScript(size: size)
             let scriptX = baseBox.width + scriptGap
-            let superscriptY = metrics.superscriptShiftUp(size: size, baseBox: baseBox)
+            let superscriptY = metrics.superscriptShiftUp(size: size, baseBox: baseBox, isCramped: place.style.isCramped)
             let subscriptY = -metrics.subscriptShiftDown(size: size, baseBox: baseBox, scriptSize: scriptSize)
 
             var elements = baseBox.elements
@@ -557,14 +547,14 @@ public extension MathTypeset.Layout {
             base: MathTypeset.Syntax.Node,
             lower: MathTypeset.Syntax.Node?,
             upper: MathTypeset.Syntax.Node?,
-            size: Double,
+            at place: Place,
         ) throws -> Box {
+            let size = metrics.size(at: place)
             // A sign grows in display style; an operator written as a word (`\lim`) keeps the size of the text.
             let baseSize = base.isWordOperator ? size : metrics.displayOperatorSize(size: size)
             let baseBox = try layout(base, size: baseSize, displayStyle: false)
-            let scriptSize = metrics.scriptSize(size: size)
-            let lowerBox = try lower.map { try scripted().layout($0, size: scriptSize, displayStyle: false) }
-            let upperBox = try upper.map { try scripted().layout($0, size: scriptSize, displayStyle: false) }
+            let lowerBox = try lower.map { try layout($0, at: place.with(place.style.subscript)) }
+            let upperBox = try upper.map { try layout($0, at: place.with(place.style.superscript)) }
             let upperGap = metrics.upperLimitGap(size: size)
             let lowerGap = metrics.lowerLimitGap(size: size)
             let width = max(baseBox.width, lowerBox?.width ?? 0, upperBox?.width ?? 0)

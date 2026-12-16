@@ -26,27 +26,28 @@ struct MathMetricsOracleTests {
     /// Every metric at size 1000, in one order.
     static func measured(_ m: MathTypeset.Layout.Metrics) -> [Double] {
         [
-            m.textHeight(size: 1000), m.textDepth(size: 1000), m.fractionChildSize(size: 1000), m.fractionPadding(size: 1000),
+            m.textHeight(size: 1000), m.textDepth(size: 1000), m.fractionPadding(size: 1000),
             m.fractionNumeratorGap(size: 1000, displayStyle: false), m.fractionNumeratorGap(size: 1000, displayStyle: true),
             m.fractionDenominatorGap(size: 1000, displayStyle: false), m.fractionDenominatorGap(size: 1000, displayStyle: true),
-            m.fractionRuleThickness(size: 1000), m.radicalSignSize(size: 1000), m.radicalRadicandSize(size: 1000),
+            m.fractionRuleThickness(size: 1000), m.radicalSignSize(size: 1000),
             m.radicalHorizontalGap(size: 1000), m.radicalVerticalGap(size: 1000, displayStyle: false),
             m.radicalVerticalGap(size: 1000, displayStyle: true), m.radicalRuleThickness(size: 1000),
             m.radicalExtraAscender(size: 1000), m.scriptSize(size: 1000), m.spaceAfterScript(size: 1000),
-            m.superscriptShiftUp(size: 1000, baseBox: box), m.subscriptShiftDown(size: 1000, baseBox: box, scriptSize: 500),
+            m.superscriptShiftUp(size: 1000, baseBox: box, isCramped: false),
+            m.superscriptShiftUp(size: 1000, baseBox: box, isCramped: true), m.subscriptShiftDown(size: 1000, baseBox: box, scriptSize: 500),
             m.displayOperatorSize(size: 1000), m.upperLimitGap(size: 1000), m.lowerLimitGap(size: 1000), m.axisHeight(size: 1000),
         ]
     }
 
     /// The fractions of the size the code uses when the font gives nothing.
     static let fallback: [Double] = [
-        720, 220, 820, 220, 240, 240, 240, 240, 45, 820, 950, 200, 80, 80, 45, 0, 680, 80, 58, 160, 1150, 160, 160, 0,
+        720, 220, 220, 240, 240, 240, 240, 45, 820, 200, 80, 80, 45, 0, 680, 80, 58, 58, 160, 1150, 160, 160, 0,
     ]
 
     /// With the fixture's constants: a place `i` gives `100 + 3 i`; 70 percent for scripts; the big operator is
     /// `1500 / 0.72`.
     static let fromFont: [Double] = [
-        720, 220, 820, 220, 196, 199, 205, 208, 202, 820, 950, 200, 235, 238, 241, 244, 700, 139, 121, 112,
+        720, 220, 220, 196, 199, 205, 208, 202, 820, 200, 235, 238, 241, 244, 700, 139, 121, 124, 112,
         1500 / 0.72, 142, 148, 103,
     ]
 

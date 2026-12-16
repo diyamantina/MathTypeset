@@ -12,20 +12,23 @@ import Testing
 struct MathSpacingOracleTests {
     typealias Class = MathSpacingReference.AtomClass
 
-    private func makeLayout(script: Bool = false) -> MathTypeset.Layout.Engine {
-        var layout = MathTypeset.Layout.Engine(
+    private func makeLayout() -> MathTypeset.Layout.Engine {
+        MathTypeset.Layout.Engine(
             font: .regular,
             color: .black,
             measureText: { run in Double(run.text.count) * run.size * 0.6 },
             metrics: .default,
         )
-        layout.isScriptStyle = script
-        return layout
     }
 
     private func width(of source: String, displayStyle: Bool, size: Double, script: Bool = false) throws -> Double {
         let formula = try MathTypeset.Syntax.Parser().parse(source)
-        return try makeLayout(script: script).layout(formula.root, size: size, displayStyle: displayStyle).width
+        guard script else {
+            return try makeLayout().layout(formula.root, size: size, displayStyle: displayStyle).width
+        }
+        // `size` is the size of the script, so the text is larger by the factor of the script style.
+        let textSize = size / MathTypeset.Layout.Metrics.default.scriptSize(size: 1)
+        return try makeLayout().layout(formula.root, at: .init(style: .init(level: .script), textSize: textSize)).width
     }
 
     /// The tolerance is derived: a width is a sum of at most 4 atom widths and at most 3 spaces, each a product of two doubles
