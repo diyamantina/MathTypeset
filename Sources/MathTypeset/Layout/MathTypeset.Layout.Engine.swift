@@ -503,8 +503,8 @@ public extension MathTypeset.Layout {
             size: Double,
             displayStyle: Bool,
         ) throws -> Box {
-            let isDisplayOperator = displayStyle && base.isBigOperator
-            if isDisplayOperator, !base.keepsScriptsBeside {
+            // The integrals too, where TeX sets their limits beside the sign: a choice of look, not an oversight.
+            if displayStyle, base.isBigOperator {
                 return try layoutLimits(
                     base: base,
                     lower: subscriptNode,
@@ -513,9 +513,7 @@ public extension MathTypeset.Layout {
                 )
             }
 
-            // A display integral is drawn large, like the other display operators, with its scripts beside it.
-            let baseSize = isDisplayOperator ? metrics.displayOperatorSize(size: size) : size
-            let baseBox = try layout(base, size: baseSize, displayStyle: displayStyle && !isDisplayOperator)
+            let baseBox = try layout(base, size: size, displayStyle: displayStyle)
             let scriptSize = metrics.scriptSize(size: size)
             let subscriptBox = try subscriptNode.map { try scripted().layout($0, size: scriptSize, displayStyle: false) }
             let superscriptBox = try superscriptNode.map { try scripted().layout($0, size: scriptSize, displayStyle: false) }
@@ -593,14 +591,6 @@ private extension Character {
 }
 
 private extension MathTypeset.Syntax.Node {
-    /// The integrals, which TeX declares `\nolimits`.
-    var keepsScriptsBeside: Bool {
-        if case let .symbol(display, _, _) = self {
-            return display == "\u{222B}" || display == "\u{222E}"
-        }
-        return false
-    }
-
     var isBigOperator: Bool {
         if case let .symbol(_, _, isBigOperator) = self {
             return isBigOperator

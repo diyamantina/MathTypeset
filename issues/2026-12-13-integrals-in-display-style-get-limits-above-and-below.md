@@ -25,3 +25,6 @@ reviewed diff.
 
 2026-12-13: fixed. `\int` and `\oint` keep their scripts beside the sign; `MathIntegralLimitsTests` holds it and the
 torture answer changed only on the lines with an integral's scripts.
+
+2026-12-16: overturned by the owner after seeing the page: the limits are above and below again. See
+`2026-12-16-the-limits-beside-a-display-integral-look-wrong.md`.

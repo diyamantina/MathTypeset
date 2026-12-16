@@ -54,7 +54,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- In display style the scripts of `\int` and `\oint` stand beside the sign, as in TeX, not above and below it.
 - A formula nested thousands deep overflowed the stack and ended the program. The parser now refuses more than
   `MathTypeset.Syntax.Parser.maximumNesting` (50) levels with `Failure.nestingTooDeep`. Code that switches over every
   `Failure` of the parser needs the new case.
