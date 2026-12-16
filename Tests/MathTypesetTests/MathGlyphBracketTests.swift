@@ -50,12 +50,22 @@ struct MathGlyphBracketTests {
         return try engine.layout(MathTypeset.Syntax.Parser().parse(formula).root, size: 10, displayStyle: true)
     }
 
-    private func drawn(_ box: MathTypeset.Layout.Box) -> [(id: UInt16, text: String, x: Double, y: Double)] {
+    private func brackets(_ box: MathTypeset.Layout.Box) -> [String] {
         box.elements.compactMap { element in
-            if case let .glyph(glyph, x, y) = element {
-                (glyph.glyphID, glyph.text, x, y)
+            if case let .glyph(glyph, _, _) = element {
+                glyph.text
             } else {
                 nil
+            }
+        }
+    }
+
+    private func drawn(_ box: MathTypeset.Layout.Box) -> [(id: UInt16, x: Double, y: Double)] {
+        box.elements.flatMap { element -> [(id: UInt16, x: Double, y: Double)] in
+            if case let .glyph(glyph, x, y) = element {
+                glyph.parts.map { ($0.glyphID, x + $0.x, y + $0.y) }
+            } else {
+                []
             }
         }
     }
@@ -87,9 +97,9 @@ struct MathGlyphBracketTests {
         #expect(texts(found) == ["1", "2"])
     }
 
-    @Test("a bracket of several pieces reads as one bracket")
-    func reading() throws {
-        #expect(try drawn(box(#"\left(\frac{1}{2}\right)"#)).map(\.text).joined() == "()")
+    @Test("a bracket of several pieces is one element, so that it is filled as one shape and read once")
+    func one() throws {
+        #expect(try brackets(box(#"\left(\frac{1}{2}\right)"#)) == ["(", ")"])
     }
 
     /// `plain.tex`, line 1003: `\big` covers a box of 8.5 pt at 10 pt, which reaches 6 above an axis of 2.5. That is half the
@@ -98,7 +108,7 @@ struct MathGlyphBracketTests {
     func ready() throws {
         let found = try box(#"\big("#)
         let piece = try #require(drawn(found).first)
-        #expect(piece.id == 2 && piece.text == "(")
+        #expect(piece.id == 2 && brackets(found) == ["("])
         #expect(abs(piece.y - (1.03 - 2.5)) < 1e-9, "\(piece.y)")
         #expect(abs(found.height - 7.03) < 1e-9 && abs(found.depth - 4.97) < 1e-9)
         #expect(found.width == 4)
@@ -125,7 +135,7 @@ struct MathGlyphBracketTests {
     func angle() throws {
         let found = try box(#"\left\langle 1\right\rangle"#)
         #expect(drawn(found).map(\.id) == [20, 20])
-        #expect(drawn(found).map(\.text) == ["<", ">"])
+        #expect(brackets(found) == ["<", ">"])
         #expect(texts(found) == ["1"])
     }
 

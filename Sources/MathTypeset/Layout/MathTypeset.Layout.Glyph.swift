@@ -1,15 +1,19 @@
 public extension MathTypeset.Layout {
-    /// A glyph of the font that is drawn by its number, because no character stands for it: a tall bracket, or a piece of one.
+    /// A shape drawn with glyphs of the font that no character stands for: a tall bracket.
+    ///
+    /// Fill all its parts as one shape. They overlap, and the soft edges of two parts painted one after the other are darker where
+    /// they meet, so that the joint shows.
     struct Glyph: Equatable, Sendable {
-        public var glyphID: UInt16
-        /// What the glyph reads as. The first piece of a bracket carries the bracket, the others are empty.
+        /// What the whole shape reads as.
         public var text: String
+        /// One glyph, or the pieces of a joined bracket from the bottom to the top.
+        public var parts: [Part]
         public var size: Double
         public var color: MathTypeset.Style.Color
 
-        public init(glyphID: UInt16, text: String, size: Double, color: MathTypeset.Style.Color) {
-            self.glyphID = glyphID
+        public init(text: String, parts: [Part], size: Double, color: MathTypeset.Style.Color) {
             self.text = text
+            self.parts = parts
             self.size = size
             self.color = color
         }

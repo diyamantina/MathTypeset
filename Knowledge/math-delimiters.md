@@ -23,6 +23,6 @@ The look is approved, see `approved-looks.md`.
 ## Drawing them
 
 - MEASURED (`MathGlyphBracketTests`): with `Engine.glyphs` set, `\left` and `\right`, the fences of a matrix and `\big` to `\Bigg` are drawn with those forms, as `Element.glyph`. Without it, or for a bracket the font has no form for, the character is enlarged as before.
-- A bracket of several pieces reads as one: the first piece carries the text.
+- A bracket of several pieces is one element with its parts, to be filled as one shape. MEASURED (Chromium at 2 device pixels, and the page drawer of the own tools at 220 and 900 dpi): painted one after the other, the soft edges of two pieces are darker where they overlap, and the joint shows as a small spot.
 - DOCUMENTED (`plain.tex`, lines 1003 to 1006): `\big` to `\Bigg` cover boxes of 8.5, 11.5, 14.5 and 17.5 pt. Above an axis of 2.5 pt that is 6, 9, 12 and 15, half of the scales 1.2, 1.8, 2.4 and 3.0 at 10 pt.
 - `\langle` is drawn with the angle bracket of the font (U+27E8) and reads as `<`, as before. MEASURED: Latin Modern Math has no tall form of `<`.

@@ -105,7 +105,8 @@ useful for baseline-aligning inline math.
 
 A font with a MATH table has tall forms of its brackets. They have no character, only a glyph number, so the engine
 asks for what it needs about them: the `variants` of the table, the glyph of a character, the advance of a glyph and the
-box of its ink, all in font units. It answers with `.glyph` elements, which you draw by number at their place. Leave
+box of its ink, all in font units. It answers with `.glyph` elements. Each is a whole bracket: fill the outlines of all its `parts` as one shape,
+because pieces painted one by one show their joints. Leave
 `glyphs` unset and no such element appears: a tall bracket is then the enlarged character.
 
 ## License

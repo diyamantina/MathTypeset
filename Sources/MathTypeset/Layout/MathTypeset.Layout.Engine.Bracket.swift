@@ -24,22 +24,26 @@ extension MathTypeset.Layout.Engine {
             pieces.append((piece.glyphID, piece.offset, bounds))
             width = max(width, advance * scale)
         }
+        guard let lowest = pieces.first else {
+            return nil
+        }
         // The table rounds the height of a ready form up, so its ink decides; joined pieces decide by their joints.
-        let length = pieces.count == 1 ? pieces[0].bounds.maxY - pieces[0].bounds.minY : form.length
+        let length = pieces.count == 1 ? lowest.bounds.maxY - lowest.bounds.minY : form.length
         let axisY = metrics.axisHeight(size: size)
         let bottom = axisY - length * scale / 2
 
+        // The origin of the shape is the origin of its lowest part.
+        let origin = lowest.offset - lowest.bounds.minY
+        let parts = pieces.map { piece in
+            MathTypeset.Layout.Glyph.Part(glyphID: piece.glyphID, x: 0, y: (piece.offset - piece.bounds.minY - origin) * scale)
+        }
         return MathTypeset.Layout.Box(
             width: width,
             height: bottom + length * scale,
             depth: -bottom,
-            elements: pieces.enumerated().map { index, piece in
-                .glyph(
-                    glyph: .init(glyphID: piece.glyphID, text: index == 0 ? symbol : "", size: size, color: color),
-                    x: 0,
-                    y: bottom + (piece.offset - piece.bounds.minY) * scale,
-                )
-            },
+            elements: [
+                .glyph(glyph: .init(text: symbol, parts: parts, size: size, color: color), x: 0, y: bottom + origin * scale),
+            ],
         )
     }
 }

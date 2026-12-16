@@ -3,7 +3,7 @@ import Foundation
 public extension MathTypeset.Layout {
     enum Element: Equatable, Sendable {
         case text(run: Run, x: Double, y: Double)
-        /// A glyph by its number, with its origin at `(x, y)`. Only a layout with ``Engine/glyphs`` gives it.
+        /// A tall bracket in glyphs of the font, named by number, with its origin at `(x, y)`. Only a layout with ``Engine/glyphs`` gives it.
         case glyph(glyph: Glyph, x: Double, y: Double)
         case rule(x: Double, y: Double, width: Double, height: Double, color: MathTypeset.Style.Color)
         /// A straight stroked segment from `(x1, y1)` to `(x2, y2)` of the given
