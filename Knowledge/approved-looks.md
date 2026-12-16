@@ -19,3 +19,10 @@ DERIVED (`layoutScripts` and `superscriptShiftUp`, `subscriptShiftDown` in `Math
 - DOCUMENTED (the two issues of 2026-12-16 on the bar of a root and on `\lim`): one page of eight formulas was printed with `01b9451` and with `5eb06dd`. The owner said of the second: "looking good now".
 - MEASURED (`MathRadicalBarTests`): the bar starts where the sign ends and ends at the right edge of the box, in both styles, for a letter, a sum, a fraction, a nested root and an empty root.
 - MEASURED (`MathWordOperatorSizeTests`): in display style `\lim`, `\max`, `\min`, `\sup` and `\inf` with a limit are drawn at the size of the text, and the signs (`\sum`, `\int` and the others) at the display size.
+
+## The sizes of fractions, roots and scripts are those of TeX (2026-12-16)
+
+- DOCUMENTED: one page of eleven formulas and a line of inline ones was printed with `78cf966` and with `f919578`. Asked whether the new layout is good, the owner answered "yes".
+- MEASURED (`MathStyleCascadeTests`, `MathStyleTableTests`): the parts of a displayed fraction are as large as the text, those of a fraction in a line are scripts, a root keeps the size of its content, scripts have two sizes, and superscripts stand lower in a cramped style.
+- MEASURED (`MathTortureTests`): four of the 51 torture formulas changed with it, each with a fraction, a root or nested scripts. The limits of the integrals, the bar of a root and the words kept their approved look.
+- Not part of the approval: the brackets around a tall fraction, which do not grow yet, and the web pages, which were not looked at.

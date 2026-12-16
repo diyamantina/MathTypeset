@@ -1,6 +1,6 @@
 # The four styles of a formula and their cramped forms
 
-On the branch `feat/style-cascade`. The look has not been approved yet, see `approved-looks.md` for what has.
+The look is approved, see `approved-looks.md`.
 
 - DOCUMENTED (`tex.web`, the source of TeX, sections 688 and 702): TeX sets each part of a formula in the display, text, script or script of a script style, each with a cramped form. Five rules give the style of a part from the style around it. `MathTypeset.Layout.TeXStyle` holds them, and `MathStyleTableTests` compares all eight styles with a table worked out by hand.
 - DOCUMENTED (section 703): the display and text styles have the size of the text, and each script style has one size. A size is taken from the style and the size of the text, so it does not shrink without end: `x^{y^{z^w}}` has two sizes of scripts.
