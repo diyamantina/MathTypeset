@@ -54,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The sign of a root in the forms of the font, when the caller sets `MathTypeset.Layout.Engine.glyphs`.
 - `\middle` between `\left` and `\right`, once or several times. `MathTypeset.Syntax.Delimited` gains `continuations`: a user of the tree that does not
   read it leaves out what stands after the bracket.
 - `\widehat` and `\widetilde` are as wide as what they stand over, in the forms of the font, when the caller sets `MathTypeset.Layout.Engine.glyphs`.

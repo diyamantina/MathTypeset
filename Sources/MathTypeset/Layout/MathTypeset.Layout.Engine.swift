@@ -540,6 +540,9 @@ public extension MathTypeset.Layout {
             let size = metrics.size(at: place)
             let displayStyle = place.style.level == .display
             let radicandBox = try layout(radicand, at: place.with(place.style.cramped))
+            if let drawn = rootWithSign(of: radicandBox, size: size, displayStyle: displayStyle) {
+                return drawn
+            }
             let gap = metrics.radicalHorizontalGap(size: size)
             let verticalGap = metrics.radicalVerticalGap(size: size, displayStyle: displayStyle)
             let ruleThickness = metrics.radicalRuleThickness(size: size)
