@@ -46,7 +46,8 @@ enum MathTortureSerialization {
         case let .accent(symbol, linearized, over, base): "(accent \(quoted(symbol)) \(quoted(linearized)) \(over) \(tree(base)))"
         case let .matrix(rows, open, close, left):
             "(matrix \(quoted(open)) \(quoted(close)) \(left)\(rows.map { " [" + $0.map(tree).joined(separator: " ") + "]" }.joined()))"
-        case let .delimited(pair): "(delimited \(pair.open.map(quoted) ?? "-") \(tree(pair.body)) \(pair.close.map(quoted) ?? "-"))"
+        case let .delimited(pair): "(delimited \(pair.open.map(quoted) ?? "-") \(tree(pair.body))"
+            + pair.continuations.map { " \($0.bracket.map(quoted) ?? "-") \(tree($0.body))" }.joined() + " \(pair.close.map(quoted) ?? "-"))"
         case let .scaledDelimiter(symbol, scale): "(delimiter \(quoted(symbol)) \(scale))"
         case let .space(em): "(space \(em))"
         case let .boxed(body): "(boxed \(tree(body)))"

@@ -144,14 +144,17 @@ public extension MathTypeset.Layout {
         }
 
         /// The brackets of `\left` and `\right` (`tex.web`, section 762): both as tall as the content asks, with their middle on
-        /// the axis. The content is a subformula in the style around it.
+        /// the axis. The content is a subformula in the style around it. A bracket of `\middle` is as tall as the two and has no space beside it: it
+        /// closes what stands before and opens what follows (`etex.ch`, the changes to sections 727 and 760).
         private func layoutDelimited(_ pair: MathTypeset.Syntax.Delimited, at place: Place) throws -> Box {
             let size = metrics.size(at: place)
-            let body = try layout(pair.body, at: place)
+            let bodies = try ([pair.body] + pair.continuations.map(\.body)).map { try layout($0, at: place) }
+            let height = bodies.map(\.height).max() ?? 0
+            let depth = bodies.map(\.depth).max() ?? 0
             let axisY = metrics.axisHeight(size: size)
             // The box of a character is a whole line high, not its ink, so a line of text has brackets of its own size.
-            let isOneLine = body.height <= metrics.textHeight(size: size) && body.depth <= metrics.textDepth(size: size)
-            let reach = max(body.height - axisY, body.depth + axisY)
+            let isOneLine = height <= metrics.textHeight(size: size) && depth <= metrics.textDepth(size: size)
+            let reach = max(height - axisY, depth + axisY)
             let bracketSize = isOneLine ? size : max(size, metrics.delimiterSize(covering: reach, size: size))
 
             func bracket(_ symbol: String?) throws -> Box {
@@ -175,15 +178,19 @@ public extension MathTypeset.Layout {
                 )
             }
 
-            let open = try bracket(pair.open)
-            let close = try bracket(pair.close)
-            return Box(
-                width: open.width + body.width + close.width,
-                height: max(open.height, body.height, close.height),
-                depth: max(open.depth, body.depth, close.depth),
-                elements: open.elements + body.elements.map { $0.offsetBy(x: open.width, y: 0) }
-                    + close.elements.map { $0.offsetBy(x: open.width + body.width, y: 0) },
-            )
+            let brackets = try ([pair.open] + pair.continuations.map(\.bracket) + [pair.close]).map(bracket)
+            var whole = brackets[0]
+            for (body, bracket) in zip(bodies, brackets.dropFirst()) {
+                for box in [body, bracket] {
+                    whole = Box(
+                        width: whole.width + box.width,
+                        height: max(whole.height, box.height),
+                        depth: max(whole.depth, box.depth),
+                        elements: whole.elements + box.elements.map { $0.offsetBy(x: whole.width, y: 0) },
+                    )
+                }
+            }
+            return whole
         }
 
         private func layoutMatrix(

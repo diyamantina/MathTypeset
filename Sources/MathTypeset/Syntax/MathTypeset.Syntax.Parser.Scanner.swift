@@ -28,7 +28,7 @@ extension MathTypeset.Syntax.Parser {
 
             while index < source.endIndex {
                 let character = source[index]
-                if stopAtRightDelimiter, controlWord(at: index)?.command == "right" {
+                if stopAtRightDelimiter, let word = controlWord(at: index)?.command, word == "right" || word == "middle" {
                     return compactSequence(nodes)
                 }
                 if let terminator, character == terminator {
@@ -171,7 +171,7 @@ extension MathTypeset.Syntax.Parser {
                     throw Failure.unknownColor(name)
                 }
                 return try .colored(color: color, body: parseRequiredGroup(for: command))
-            case "right", "end", "newcommand":
+            case "right", "middle", "end", "newcommand":
                 throw Failure.unsupportedControlWord(command)
             default:
                 if let accent = Self.accents[command] {
@@ -197,6 +197,13 @@ extension MathTypeset.Syntax.Parser {
             skipWhitespace()
             let opening = try parseDelimiter(for: "left")
             let body = try parseSequence(until: nil, stopAtRightDelimiter: true)
+            var continuations: [MathTypeset.Syntax.Delimited.Continuation] = []
+            while controlWord(at: index)?.command == "middle" {
+                try consumeControlWord("middle")
+                skipWhitespace()
+                let bracket = try Self.bracket(parseDelimiter(for: "middle"))
+                try continuations.append(.init(bracket: bracket, body: parseSequence(until: nil, stopAtRightDelimiter: true)))
+            }
             guard controlWord(at: index)?.command == "right" else {
                 throw Failure.missingRightDelimiter
             }
@@ -204,7 +211,7 @@ extension MathTypeset.Syntax.Parser {
             try consumeControlWord("right")
             skipWhitespace()
             let closing = try parseDelimiter(for: "right")
-            return .delimited(.init(open: Self.bracket(opening), body: body, close: Self.bracket(closing)))
+            return .delimited(.init(open: Self.bracket(opening), body: body, continuations: continuations, close: Self.bracket(closing)))
         }
 
         private mutating func parseScaledDelimiter(scale: Double) throws -> MathTypeset.Syntax.Node {

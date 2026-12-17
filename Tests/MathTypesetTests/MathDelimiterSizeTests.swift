@@ -54,6 +54,38 @@ struct MathDelimiterSizeTests {
         #expect(abs(size - wanted) < 1e-9, "\(size)")
     }
 
+    /// The fraction stands after the bracket in the middle and decides for all three. Each is half as wide as its size, 11.25349, and the digit is 5 wide.
+    @Test("a bracket in the middle is as tall as the outer two, whichever part is the tall one")
+    func middle() throws {
+        let found = try runs(#"\left(1\middle|\frac{1}{2}\right)"#)
+        #expect(found.map(\.text) == ["(", "1", "|", "1", "2", ")"])
+        for run in [found[0], found[2], found[5]] {
+            #expect(abs(run.size - 22.50698) < 1e-9 && abs(run.y - (1.03 - 22.50698 / 4)) < 1e-9, "\(run)")
+        }
+        #expect(abs(found[2].x - 16.25349) < 1e-9, "\(found[2].x)")
+    }
+
+    @Test("several in one pair, a missing one, and one line of text")
+    func middles() throws {
+        let tree = try MathTypeset.Syntax.Parser().parse(#"\left(a\middle|b\middle.c\right]"#)
+        #expect(tree.root == .delimited(.init(
+            open: "(",
+            body: .text("a"),
+            continuations: [.init(bracket: "|", body: .text("b")), .init(bracket: nil, body: .text("c"))],
+            close: "]",
+        )))
+        #expect(tree.linearizedText == "(a|bc]")
+        #expect(try runs(#"\left(a\middle|b\right)"#).allSatisfy { $0.size == 10 && $0.y == 0 })
+    }
+
+    @Test("outside a pair, in a group inside it and without its bracket it is refused by name", arguments: [
+        #"a \middle| b"#, #"\left( {a \middle| b} \right)"#, #"\left( a \middle"#,
+    ])
+    func refusedMiddle(source: String) {
+        let failure = #expect(throws: MathTypeset.Syntax.Parser.Failure.self) { try MathTypeset.Syntax.Parser().parse(source) }
+        #expect(failure.map { String(describing: $0).contains("middle") } == true, "\(String(describing: failure))")
+    }
+
     @Test("around a line of text a bracket stays as it is", arguments: [#"\left(1\right)"#, #"\left(1+2\right)"#])
     func line(source: String) throws {
         for run in try runs(source) {

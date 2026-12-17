@@ -118,7 +118,7 @@ The 51 value records of MathConstants, their place, their byte offset from the s
 - **The place:** the ink of the form is centred on the axis. `MathGlyphBracketTests`, by hand, with a small made-up font.
 - **The outlines:** the 4,802 glyphs of Latin Modern Math, compared byte for byte with the reader of TileDown that has drawn them until now (MEASURED once, 2026-12-16, all equal); hostile tables in the tests of `MathTypeset.OpenType.Outlines`.
 - **Without the glyphs of a font:** with `Engine.glyphs` unset the answers of `Tests/Torture/expected.txt` hold.
-- **Limits, named:** `\middle` is refused; horizontal forms (a wide hat, a brace under a sum) are not chosen; the root sign is still drawn from lines.
+- **Limits, named:** horizontal forms (a wide hat, a brace under a sum) are not chosen; the root sign is still drawn from lines.
 
 ## 4. The measurement contract and the output boxes
 

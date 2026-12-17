@@ -1,9 +1,9 @@
 ---
 title: "`\middle` between `\left` and `\right` is refused"
-state: open
+state: closed
 labels: ["gap", "enhancement"]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 
 ## What happens
@@ -20,3 +20,8 @@ the outer two, and the spoken form names it.
 
 One and several `\middle` in a pair are laid out as tall as the pair, with a hand-computed example; outside a pair the command
 is refused by name; `docs/grammar.md` lists it.
+
+## Done
+
+`MathTypeset.Syntax.Delimited` has `continuations`: each a bracket and what stands after it. Held by `MathDelimiterSizeTests`, worked out by hand. In a group inside the
+pair, and outside a pair, the command is refused by name.

@@ -54,6 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `\middle` between `\left` and `\right`, once or several times. `MathTypeset.Syntax.Delimited` gains `continuations`: a user of the tree that does not
+  read it leaves out what stands after the bracket.
 - Tall brackets in the forms of the font. A caller that sets `MathTypeset.Layout.Engine.glyphs` gets the brackets of
   `\left` and `\right`, of a matrix and of `\big` to `\Bigg` as glyphs named by number
   (`MathTypeset.Layout.Element.glyph`), joined from pieces when no single form is tall enough, with strokes as thick as

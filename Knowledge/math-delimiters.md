@@ -3,7 +3,9 @@
 The look is approved, see `approved-looks.md`.
 
 - The parser keeps a pair as one node, `MathTypeset.Syntax.Node.delimited`. A side left out (`\left.`) is `nil`.
-- `\middle` is not read and is refused by name. It is not in `tex.web`; it came with e-TeX. `MathTypeset.Syntax.Delimited` can take a field for it without a new case in the tree.
+- `\middle` is not in `tex.web`; it came with e-TeX. DOCUMENTED (`etex.ch`, the changes to sections 727 and 760): it is as tall as the outer two, counts as a closing
+  bracket for what stands before it and as an opening one for what follows, so no space stands beside it, and the style of the pair begins again after it.
+  MEASURED: `MathDelimiterSizeTests`, worked out by hand.
 - DOCUMENTED (`tex.web`, section 762): the size follows from the longer of the two distances from the axis to the edges of the content, with a factor of 901 thousandths and a shortfall of 5 pt at 10 pt (`plain.tex`). MEASURED: `MathDelimiterSizeTests`, worked out by hand.
 - DOCUMENTED (section 1191): the pair is one inner atom, so `1\left(2\right)` has a thin space before the bracket. (Section 706): a missing side takes 1.2 pt at 10 pt.
 - DOCUMENTED (sections 756 and 758): a script of a tall base stands by the height of the base. Without it the exponent of a tall pair would stand at its middle.

@@ -42,7 +42,8 @@ public extension MathTypeset.Speech {
             case let .scaledDelimiter(symbol, _):
                 return symbol
             case let .delimited(pair):
-                return (pair.open ?? "") + rawLinearization(for: pair.body) + (pair.close ?? "")
+                return (pair.open ?? "") + rawLinearization(for: pair.body)
+                    + pair.continuations.map { ($0.bracket ?? "") + rawLinearization(for: $0.body) }.joined() + (pair.close ?? "")
             case .space:
                 return " "
             case let .boxed(body):
@@ -69,7 +70,8 @@ public extension MathTypeset.Speech {
             case let .sequence(children):
                 children.reduce(0) { $0 + atomCount(of: $1) }
             case let .delimited(pair):
-                atomCount(of: pair.body) + (pair.open == nil ? 0 : 1) + (pair.close == nil ? 0 : 1)
+                atomCount(of: pair.body) + pair.continuations.reduce(0) { $0 + atomCount(of: $1.body) + ($1.bracket == nil ? 0 : 1) }
+                    + (pair.open == nil ? 0 : 1) + (pair.close == nil ? 0 : 1)
             case .space:
                 0
             case let .colored(_, body):

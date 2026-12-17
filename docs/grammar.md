@@ -23,7 +23,7 @@ command     = symbol
             | "\textcolor" "{" colour "}" group
             | "\quad" | "\qquad"
             | scale delimiter
-            | "\left" delimiter sequence "\right" delimiter
+            | "\left" delimiter sequence { "\middle" delimiter sequence } "\right" delimiter
             | "\begin" "{" name "}" row { "\\" row } "\end" "{" name "}"
             | escape
 group       = "{" sequence "}"
@@ -92,6 +92,6 @@ spaces of 3, 4, 5, -3 and 6 eighteenths of an em.
 - An error says what is wrong and, for a command, its name. It does not say where in the formula.
 - Outside a matrix `&` is drawn as typed, and so are `~`, `%` and `#`, which TeX reads as something else.
 - `\sqrt` takes no index: `\sqrt[3]{x}` is refused.
-- `\right` without `\left`, `\end` without `\begin` and `\newcommand` are refused by name.
+- `\right` and `\middle` without `\left`, `\end` without `\begin` and `\newcommand` are refused by name.
 - Every other command is refused by name. Some common ones: `\binom`, `\dfrac`, `\mathbf`, `\mathbb`, `\mathrm`,
   `\overset`, `\underline`, `\lfloor`, `\lceil`, `\vdots`, `\color`.
