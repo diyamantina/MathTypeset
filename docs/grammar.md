@@ -57,7 +57,13 @@ black white red green blue cyan magenta yellow gray darkgray lightgray brown lim
 Accents:
 
 ```text accents
-hat widehat tilde widetilde vec dot ddot check acute grave bar overline
+hat tilde vec dot ddot check acute grave bar overline
+```
+
+Accents as wide as what they stand over:
+
+```text wide accents
+widehat widetilde
 ```
 
 Scales, each followed by a delimiter:

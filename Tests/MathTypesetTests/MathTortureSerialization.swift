@@ -43,6 +43,7 @@ enum MathTortureSerialization {
         case let .fraction(numerator, denominator): "(fraction \(tree(numerator)) \(tree(denominator)))"
         case let .radical(radicand): "(radical \(tree(radicand)))"
         case let .scripts(base, low, high): "(scripts \(tree(base)) \(low.map(tree) ?? "-") \(high.map(tree) ?? "-"))"
+        case let .wideAccent(symbol, linearized, base): "(wide-accent \(quoted(symbol)) \(quoted(linearized)) \(tree(base)))"
         case let .accent(symbol, linearized, over, base): "(accent \(quoted(symbol)) \(quoted(linearized)) \(over) \(tree(base)))"
         case let .matrix(rows, open, close, left):
             "(matrix \(quoted(open)) \(quoted(close)) \(left)\(rows.map { " [" + $0.map(tree).joined(separator: " ") + "]" }.joined()))"

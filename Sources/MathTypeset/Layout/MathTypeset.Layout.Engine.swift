@@ -92,6 +92,8 @@ public extension MathTypeset.Layout {
                     base: base,
                     at: place,
                 )
+            case let .wideAccent(symbol, _, base):
+                try layoutWideAccent(symbol: symbol, base: base, at: place)
             case let .matrix(rows, open, close, leftAlign):
                 try layoutMatrix(
                     rows: rows,
@@ -278,7 +280,7 @@ public extension MathTypeset.Layout {
             )
         }
 
-        private func layoutAccent(
+        func layoutAccent(
             symbol: String,
             isOverline: Bool,
             base: MathTypeset.Syntax.Node,
@@ -332,7 +334,7 @@ public extension MathTypeset.Layout {
         }
 
         /// A single letter that stands no taller than an x: Latin and Greek lower case without an ascender.
-        private static func isShortLetter(_ node: MathTypeset.Syntax.Node) -> Bool {
+        static func isShortLetter(_ node: MathTypeset.Syntax.Node) -> Bool {
             let short = "acegmnopqrsuvwxyzαγεηικμνοπρστυχω"
             return switch node {
             case let .text(text):

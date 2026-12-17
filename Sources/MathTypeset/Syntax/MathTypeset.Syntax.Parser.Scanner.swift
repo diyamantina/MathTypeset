@@ -174,6 +174,9 @@ extension MathTypeset.Syntax.Parser {
             case "right", "middle", "end", "newcommand":
                 throw Failure.unsupportedControlWord(command)
             default:
+                if let wide = Self.wideAccents[command] {
+                    return try .wideAccent(symbol: wide.symbol, linearized: wide.linearized, base: parseRequiredGroup(for: command))
+                }
                 if let accent = Self.accents[command] {
                     return try .accent(
                         symbol: accent.symbol,
@@ -541,9 +544,7 @@ extension MathTypeset.Syntax.Parser {
 
         static let accents: [String: (symbol: String, linearized: String, isOverline: Bool)] = [
             "hat": ("^", "hat", false),
-            "widehat": ("^", "hat", false),
             "tilde": ("~", "tilde", false),
-            "widetilde": ("~", "tilde", false),
             "vec": ("\u{2192}", "vec", false),
             "dot": (".", "dot", false),
             "ddot": ("..", "ddot", false),
@@ -552,6 +553,11 @@ extension MathTypeset.Syntax.Parser {
             "grave": ("`", "grave", false),
             "bar": ("", "bar", true),
             "overline": ("", "overline", true),
+        ]
+
+        static let wideAccents: [String: (symbol: String, linearized: String)] = [
+            "widehat": ("^", "hat"),
+            "widetilde": ("~", "tilde"),
         ]
 
         static let symbols: [String: (display: String, linearized: String, isBigOperator: Bool)] = [

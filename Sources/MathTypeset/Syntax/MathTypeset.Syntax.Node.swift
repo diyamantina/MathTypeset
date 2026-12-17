@@ -11,6 +11,8 @@ public extension MathTypeset.Syntax {
         case radical(radicand: Node)
         case scripts(base: Node, subscript: Node?, superscript: Node?)
         case accent(symbol: String, linearized: String, isOverline: Bool, base: Node)
+        /// `\widehat` and `\widetilde`: the sign is as wide as its base where the font has such a form.
+        case wideAccent(symbol: String, linearized: String, base: Node)
         case matrix(rows: [[Node]], open: String, close: String, leftAlign: Bool)
         case scaledDelimiter(symbol: String, scale: Double)
         /// `\left` and `\right`: two brackets as tall as what stands between them.

@@ -23,6 +23,7 @@ struct MathGrammarTests {
         typealias Scanner = MathTypeset.Syntax.Parser.Scanner
         #expect(try Self.listed("symbols") == Set(Scanner.symbols.keys))
         #expect(try Self.listed("accents") == Set(Scanner.accents.keys))
+        #expect(try Self.listed("wide accents") == Set(Scanner.wideAccents.keys))
         #expect(try Self.listed("colors") == Set(Scanner.colors.keys))
         #expect(try Self.listed("scales") == Set(Scanner.delimiterScales.keys))
         #expect(try Self.listed("environments") == Set(Scanner.matrixEnvironments.keys))
@@ -33,7 +34,7 @@ struct MathGrammarTests {
     @Test("every listed name parses")
     func names() throws {
         var formulas = try Self.listed("symbols").map { "\\\($0)" }
-        formulas += try Self.listed("accents").map { "\\\($0){x}" }
+        formulas += try Self.listed("accents").union(Self.listed("wide accents")).map { "\\\($0){x}" }
         formulas += try Self.listed("colors").map { "\\textcolor{\($0)}{x}" }
         formulas += try Self.listed("scales").map { "\\\($0)( x" }
         formulas += try Self.listed("environments").map { "\\begin{\($0)} a & b \\\\ c & d \\end{\($0)}" }

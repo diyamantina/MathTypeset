@@ -29,7 +29,7 @@ public extension MathTypeset.Speech {
                     result += "^{\(linearize(superscriptNode))}"
                 }
                 return result
-            case let .accent(_, linearized, _, base):
+            case let .accent(_, linearized, _, base), let .wideAccent(_, linearized, base):
                 return "\(linearized)(\(linearize(base)))"
             case let .matrix(rows, open, close, _):
                 let body = rows
