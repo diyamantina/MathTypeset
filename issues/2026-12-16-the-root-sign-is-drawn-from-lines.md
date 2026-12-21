@@ -1,9 +1,9 @@
 ---
 title: "The root sign is drawn from lines, the sign of the font is not used"
-state: open
+state: closed
 labels: ["gap", "enhancement"]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-21
 ---
 
 ## What happens
@@ -22,3 +22,9 @@ before it lands.
 
 With the glyphs of a font the sign is one of its own forms and meets the bar without a step, compared with a hand-computed
 example; without them the strokes stay as they are.
+
+## 2026-12-21: done
+
+Built in `0a9a9c4`: with the glyphs of a font the sign is one of its own forms and its top is the top of the bar (`MathRootSignTests`); without them the strokes
+stay. This issue asked for a drawn page before it lands. The owner waived the page and said on 2026-12-21 to land it without seeing it, so the look has
+not been judged by eye.

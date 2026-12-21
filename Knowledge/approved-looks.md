@@ -32,3 +32,8 @@ DERIVED (`layoutScripts` and `superscriptShiftUp`, `subscriptShiftDown` in `Math
 - DOCUMENTED: one page of seven formulas and a line of inline ones was printed with `e089b5b` and with `01c79f1`. Asked "May the tall brackets look like sheet 2?", the owner answered: "very nice".
 - MEASURED (`MathDelimiterSizeTests`, `MathStretchTests`, `MathGlyphBracketTests`): the brackets of `\left` and `\right` grow with their content by the rule of TeX; they, the fences of a matrix and `\big` to `\Bigg` take the tall forms of the font and stand centred on the axis; the limits of a tall bar stand at its ends.
 - The question named the printed pages, the web pages and the playground. The sheet that was seen is the printed one.
+
+## Landed without being seen: the sign of a root and the wide accents (2026-12-21)
+
+- DOCUMENTED: the owner waived the drawn page and said to land both. This is no approval of the look: when a page with them is seen, the answer is written here.
+- Before it, a root was drawn from lines and a wide hat was as narrow as an ordinary one (`c41e126`).

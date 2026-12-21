@@ -1,9 +1,9 @@
 ---
 title: "A wide hat and a wide tilde are no wider than the ordinary ones"
-state: open
+state: closed
 labels: ["gap", "enhancement"]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-21
 ---
 
 ## What happens
@@ -22,3 +22,11 @@ the two signs was not read yet.
 
 Over `AB` the sign is the widest form of the font that is no wider than the letters, compared with a hand-computed example;
 over one letter, and for a font without such forms, it stays as it is; the spoken form is unchanged.
+
+## 2026-12-21: done
+
+Built in `f1bc392`. `\widehat` and `\widetilde` take the widest form of the font that is no wider than the letters, worked out by hand in
+`MathWideAccentTests`. Only a caller that sets `MathTypeset.Layout.Engine.glyphs` sees them. The owner waived the drawn page and said on 2026-12-21 to land it
+without seeing it.
+
+`MathTypeset.Syntax.Node` has a new case, `wideAccent`: a user with an exhaustive `switch` does not compile with it until it handles the case.
